@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.ScrollPane?>
+<ScrollPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.example.demo1.controller.HomeController"
+            fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER">
+    <VBox spacing="16" style="-fx-padding: 18;">
+        <HBox spacing="14">
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" minWidth="0">
+                <Label styleClass="stat-label" text="Total Students"/>
+                <Label fx:id="statStudents" styleClass="stat-value stat-blue" text="0"/>
+            </VBox>
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" minWidth="0">
+                <Label styleClass="stat-label" text="Present Today"/>
+                <Label fx:id="statPresent" styleClass="stat-value stat-green" text="0"/>
+            </VBox>
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" minWidth="0">
+                <Label styleClass="stat-label" text="Records Today"/>
+                <Label fx:id="statToday" styleClass="stat-value stat-amber" text="0"/>
+            </VBox>
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" minWidth="0">
+                <Label styleClass="stat-label" text="Overall Attendance"/>
+                <Label fx:id="statRate" styleClass="stat-value stat-green" text="0%"/>
+            </VBox>
+        </HBox>
+        <HBox spacing="14">
+            <VBox styleClass="card" HBox.hgrow="ALWAYS">
+                <Label styleClass="chart-title" text="Students per Course"/>
+                <BarChart fx:id="courseChart" legendVisible="false" prefHeight="260" animated="false">
+                    <xAxis>
+                        <CategoryAxis fx:id="courseXAxis"/>
+                    </xAxis>
+                    <yAxis>
+                        <NumberAxis fx:id="courseYAxis" animated="false" label="Students"/>
+                    </yAxis>
+                </BarChart>
+            </VBox>
+            <VBox styleClass="card" HBox.hgrow="ALWAYS">
+                <Label styleClass="chart-title" text="Today's Attendance"/>
+                <PieChart fx:id="todayPie" prefHeight="260" animated="false" labelsVisible="false"/>
+            </VBox>
+        </HBox>
+        <VBox styleClass="card">
+            <Label styleClass="chart-title" text="Attendance Trend (last 14 days)"/>
+            <LineChart fx:id="trendChart" prefHeight="260" animated="false" createSymbols="true"
+                       legendVisible="false" alternativeRowFillVisible="false" alternativeColumnFillVisible="false"
+                       horizontalGridLinesVisible="true" verticalGridLinesVisible="false">
+                <xAxis>
+                    <CategoryAxis fx:id="trendXAxis"/>
+                </xAxis>
+                <yAxis>
+                    <NumberAxis fx:id="trendYAxis" lowerBound="0" upperBound="100" tickUnit="20" label="Attendance %"/>
+                </yAxis>
+            </LineChart>
+        </VBox>
+        <VBox styleClass="card" spacing="6">
+            <Label styleClass="chart-title" text="Quick actions"/>
+            <HBox spacing="10">
+                <Label text="Tip: use the Mark Attendance page to record today's session, then check Reports for PDF / Excel / CSV exports and email sharing."
+                       wrapText="true" style="-fx-text-fill: #64748b; -fx-font-size: 12px;"/>
+            </HBox>
+        </VBox>
+    </VBox>
+</ScrollPane>

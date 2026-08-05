@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.example.demo1.controller.DashboardController"
+            prefWidth="1280" prefHeight="760">
+    <left>
+        <VBox styleClass="sidebar" prefWidth="232" spacing="6">
+            <VBox.margin>
+                <Insets top="20" left="18" right="18" bottom="16"/>
+            </VBox.margin>
+            <VBox spacing="2">
+                <Label styleClass="brand-title" text="SAS"/>
+                <Label styleClass="brand-sub" text="Student Attendance System"/>
+            </VBox>
+            <Region minHeight="14"/>
+            <Label styleClass="nav-section-label" text="MAIN"/>
+            <Button fx:id="navHome" styleClass="nav-button" text="Dashboard" onAction="#navDashboard"/>
+            <Button fx:id="navStudents" styleClass="nav-button" text="Students" onAction="#navStudents"/>
+            <Button fx:id="navAttendance" styleClass="nav-button" text="Mark Attendance" onAction="#navAttendance"/>
+            <Button fx:id="navReports" styleClass="nav-button" text="Reports" onAction="#navReports"/>
+            <Label styleClass="nav-section-label" text="TOOLS"/>
+            <Button fx:id="navQr" styleClass="nav-button" text="QR Code Center" onAction="#navQr"/>
+            <Button fx:id="navBackup" styleClass="nav-button" text="Backup / Restore" onAction="#navBackup"/>
+            <Label styleClass="nav-section-label" text="SYSTEM"/>
+            <Button fx:id="navUsers" styleClass="nav-button" text="Users" onAction="#navUsers"/>
+            <Button fx:id="navSettings" styleClass="nav-button" text="Settings" onAction="#navSettings"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Button styleClass="nav-button" text="Logout" onAction="#onLogout"/>
+        </VBox>
+    </left>
+    <center>
+        <BorderPane>
+            <top>
+                <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12">
+                    <padding>
+                        <Insets left="20" right="20" top="12" bottom="12"/>
+                    </padding>
+                    <Label fx:id="pageTitle" styleClass="title" text="Dashboard"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="userLabel" style="-fx-text-fill: #64748b;"/>
+                    <Button fx:id="themeButton" styleClass="btn-outline" text="Dark Mode" onAction="#onToggleTheme"/>
+                </HBox>
+            </top>
+            <center>
+                <StackPane fx:id="contentHost" style="-fx-background-color: -fx-background;"/>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

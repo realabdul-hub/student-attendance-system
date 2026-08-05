@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<TabPane xmlns:fx="http://javafx.com/fxml"
+         fx:controller="com.example.demo1.controller.SettingsController"
+         style="-fx-padding: 10;">
+    <Tab text="Appearance" closable="false">
+        <VBox spacing="14" style="-fx-padding: 20;">
+            <Label styleClass="chart-title" text="Theme"/>
+            <CheckBox fx:id="darkModeCheck" text="Enable Dark Mode"/>
+            <HBox spacing="10">
+                <Button styleClass="btn-primary" text="Apply Theme" onAction="#onApplyTheme"/>
+            </HBox>
+        </VBox>
+    </Tab>
+    <Tab text="Database" closable="false">
+        <VBox spacing="14" style="-fx-padding: 20;">
+            <Label styleClass="chart-title" text="MySQL Connection"/>
+            <GridPane hgap="12" vgap="12">
+                <columnConstraints>
+                    <ColumnConstraints halignment="RIGHT" minWidth="110"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Host" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="dbHostField" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="360"/>
+                <Label text="Port" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="dbPortField" GridPane.rowIndex="1" GridPane.columnIndex="1" prefWidth="360"/>
+                <Label text="Database" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <TextField fx:id="dbNameField" GridPane.rowIndex="2" GridPane.columnIndex="1" prefWidth="360"/>
+                <Label text="User" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <TextField fx:id="dbUserField" GridPane.rowIndex="3" GridPane.columnIndex="1" prefWidth="360"/>
+                <Label text="Password" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                <PasswordField fx:id="dbPassField" GridPane.rowIndex="4" GridPane.columnIndex="1" prefWidth="360"/>
+            </GridPane>
+            <HBox spacing="10">
+                <Button styleClass="btn-info" text="Test Connection" onAction="#onTestDb"/>
+                <Button styleClass="btn-primary" text="Save &amp; Reconnect" onAction="#onSaveDb"/>
+            </HBox>
+            <Label fx:id="dbStatusLabel" style="-fx-text-fill: #64748b;" wrapText="true"/>
+        </VBox>
+    </Tab>
+    <Tab text="Email (SMTP)" closable="false">
+        <VBox spacing="14" style="-fx-padding: 20;">
+            <Label styleClass="chart-title" text="SMTP settings for sharing reports"/>
+            <GridPane hgap="12" vgap="12">
+                <columnConstraints>
+                    <ColumnConstraints halignment="RIGHT" minWidth="110"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="SMTP Host" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="emailHostField" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="360"/>
+                <Label text="Port" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="emailPortField" GridPane.rowIndex="1" GridPane.columnIndex="1" prefWidth="360"/>
+                <Label text="Username" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <TextField fx:id="emailUserField" GridPane.rowIndex="2" GridPane.columnIndex="1" prefWidth="360"/>
+                <Label text="Password" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <PasswordField fx:id="emailPassField" GridPane.rowIndex="3" GridPane.columnIndex="1" prefWidth="360"/>
+                <Label text="To (test)" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                <TextField fx:id="emailToField" GridPane.rowIndex="4" GridPane.columnIndex="1" prefWidth="360"/>
+            </GridPane>
+            <CheckBox fx:id="emailTlsCheck" text="Use STARTTLS"/>
+            <HBox spacing="10">
+                <Button styleClass="btn-primary" text="Save SMTP" onAction="#onSaveEmail"/>
+                <Button styleClass="btn-info" text="Send Test Email" onAction="#onSendTestEmail"/>
+            </HBox>
+            <Label fx:id="emailStatusLabel" style="-fx-text-fill: #64748b;" wrapText="true"/>
+        </VBox>
+    </Tab>
+    <Tab text="Reminders" closable="false">
+        <VBox spacing="14" style="-fx-padding: 20;">
+            <Label styleClass="chart-title" text="Attendance reminders"/>
+            <CheckBox fx:id="reminderEnabledCheck" text="Enable daily reminder"/>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label styleClass="field-label" text="Reminder time (HH:mm)"/>
+                <TextField fx:id="reminderTimeField" prefWidth="140"/>
+                <Button styleClass="btn-primary" text="Save" onAction="#onSaveReminder"/>
+            </HBox>
+            <Button styleClass="btn-outline" text="Test Reminder Now" onAction="#onRemindNow"/>
+            <Label style="-fx-text-fill: #64748b;" wrapText="true"
+                   text="The reminder shows an in-app notification at the configured time every day."/>
+        </VBox>
+    </Tab>
+    <Tab text="Fingerprint" closable="false">
+        <VBox spacing="14" style="-fx-padding: 20;">
+            <Label styleClass="chart-title" text="Fingerprint authentication (simulated)"/>
+            <CheckBox fx:id="fingerprintEnabledCheck" text="Enable fingerprint login / attendance"/>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label styleClass="field-label" text="Registered fingerprint PIN"/>
+                <TextField fx:id="fingerprintIdField" prefWidth="120"/>
+            </HBox>
+            <HBox spacing="10">
+                <Button styleClass="btn-primary" text="Save" onAction="#onSaveFingerprint"/>
+                <Button styleClass="btn-outline" text="Test Fingerprint" onAction="#onTestFingerprint"/>
+            </HBox>
+            <Label style="-fx-text-fill: #64748b;" wrapText="true"
+                   text="Demo build: a real scanner would call the OS biometric API. Here the scanner always matches the registered PIN."/>
+        </VBox>
+    </Tab>
+    <Tab text="Account" closable="false">
+        <VBox spacing="14" style="-fx-padding: 20;">
+            <Label styleClass="chart-title" text="Change password"/>
+            <GridPane hgap="12" vgap="12">
+                <columnConstraints>
+                    <ColumnConstraints halignment="RIGHT" minWidth="150"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Current password" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <PasswordField fx:id="currentPassField" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="360"/>
+                <Label text="New password" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <PasswordField fx:id="newPassField" GridPane.rowIndex="1" GridPane.columnIndex="1" prefWidth="360"/>
+                <Label text="Confirm new password" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <PasswordField fx:id="confirmPassField" GridPane.rowIndex="2" GridPane.columnIndex="1" prefWidth="360"/>
+            </GridPane>
+            <HBox spacing="10">
+                <Button styleClass="btn-primary" text="Change Password" onAction="#onChangePassword"/>
+            </HBox>
+            <Label fx:id="accountStatusLabel" style="-fx-text-fill: #64748b;" wrapText="true"
+                   text="The current password is verified before the new one is saved."/>
+        </VBox>
+    </Tab>
+    <Tab text="About" closable="false">
+        <VBox spacing="10" style="-fx-padding: 20;">
+            <Label styleClass="login-title" text="Student Attendance System"/>
+            <Label text="Version 1.0.0" style="-fx-text-fill: #64748b;"/>
+            <Label text="JavaFX + Scene Builder + MySQL Connector/J" style="-fx-text-fill: #64748b;"/>
+            <Label text="Default admin login:  admin / admin123" style="-fx-text-fill: #64748b;"/>
+            <Label text="Features: login, students CRUD, attendance with QR / fingerprint, reports, PDF / Excel / CSV export, email sharing, charts, dark mode, backup &amp; restore, reminders."
+                   wrapText="true" style="-fx-text-fill: #64748b;"/>
+        </VBox>
+    </Tab>
+</TabPane>

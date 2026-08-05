@@ -1,0 +1,148 @@
+/* ================= Student Attendance System - Dark theme ================= */
+
+.root {
+    -fx-base: #141a24;
+    -fx-background: #141a24;
+    -fx-control-inner-background: #1e2633;
+    -fx-accent: #2f6bff;
+}
+
+.label {
+    -fx-text-fill: #e2e8f0;
+}
+
+.top-bar {
+    -fx-background-color: #1a2230;
+    -fx-border-color: #27334a;
+}
+
+.top-bar .title {
+    -fx-text-fill: #e2e8f0;
+}
+
+.card {
+    -fx-background-color: #1e2633;
+}
+
+.stat-label {
+    -fx-text-fill: #94a3b8;
+}
+
+.chart-title {
+    -fx-text-fill: #e2e8f0;
+}
+
+.table-view {
+    -fx-background-color: #1e2633;
+    -fx-border-color: #27334a;
+}
+
+.table-view .column-header,
+.table-view .filler,
+.table-view .column-header-background {
+    -fx-background-color: #232e40;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #cbd5e1;
+}
+
+.table-row-cell {
+    -fx-table-cell-border-color: #27334a;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #222c3d;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: #2a3a50;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #2f4a7a;
+    -fx-text-fill: #f1f5f9;
+}
+
+.table-row-cell:selected .text {
+    -fx-fill: #f1f5f9;
+}
+
+.dialog-pane {
+    -fx-background-color: #1e2633;
+}
+
+.text-field, .password-field, .combo-box, .date-picker, .text-area {
+    -fx-background-color: #1a2230;
+    -fx-border-color: #334155;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: #e2e8f0;
+}
+
+.btn-outline {
+    -fx-border-color: #334155;
+    -fx-text-fill: #cbd5e1;
+}
+
+.btn-outline:hover {
+    -fx-background-color: #223046;
+}
+
+.notification {
+    -fx-background-color: #1e2633;
+    -fx-border-color: #334155;
+}
+
+.notification-title {
+    -fx-text-fill: #f1f5f9;
+}
+
+.notification-body {
+    -fx-text-fill: #cbd5e1;
+}
+
+.login-card {
+    -fx-background-color: #1e2633;
+}
+
+.login-title {
+    -fx-text-fill: #f1f5f9;
+}
+
+.login-subtitle {
+    -fx-text-fill: #94a3b8;
+}
+
+.field-label {
+    -fx-text-fill: #cbd5e1;
+}
+
+.tab-pane .tab-header-background {
+    -fx-background-color: #1a2230;
+}
+
+.tab-pane .tab {
+    -fx-background-color: #1a2230;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: #2f6bff;
+}
+
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: white;
+}
+
+.chart-pie-label {
+    -fx-fill: #cbd5e1;
+}
+
+.axis {
+    -fx-tick-label-fill: #94a3b8;
+}
+
+.axis-label {
+    -fx-text-fill: #cbd5e1;
+}

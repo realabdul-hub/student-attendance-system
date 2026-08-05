@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.example.demo1.controller.SplashController"
+           styleClass="splash-root" prefWidth="1024" prefHeight="640">
+    <VBox alignment="CENTER" spacing="10">
+        <Label text="SAS" style="-fx-font-size: 64px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+        <Label text="Student Attendance System"
+               style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+        <Label text="JavaFX  |  MySQL  |  Scene Builder"
+               style="-fx-font-size: 13px; -fx-text-fill: rgba(255,255,255,0.8);"/>
+        <ProgressBar fx:id="progress" styleClass="splash-progress" prefWidth="280" maxWidth="280" progress="-1"/>
+        <Label fx:id="statusLabel" text="Starting up..." style="-fx-text-fill: rgba(255,255,255,0.85); -fx-font-size: 12px;"/>
+    </VBox>
+</StackPane>

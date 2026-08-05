@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.example.demo1.controller.QRController">
+    <top>
+        <HBox styleClass="top-bar" alignment="CENTER_LEFT">
+            <HBox.margin>
+                <Insets left="20" right="20" top="14" bottom="14"/>
+            </HBox.margin>
+            <Label styleClass="title" text="QR Code Center"/>
+        </HBox>
+    </top>
+    <center>
+        <HBox spacing="18" style="-fx-padding: 20;">
+            <VBox styleClass="card" spacing="12" minWidth="360" HBox.hgrow="ALWAYS">
+                <Label styleClass="chart-title" text="Generate QR Code"/>
+                <Label styleClass="field-label" text="Select student"/>
+                <ComboBox fx:id="studentCombo" promptText="Choose a student"/>
+                <Button styleClass="btn-primary" text="Generate QR" onAction="#onGenerate"/>
+                <ImageView fx:id="qrView" fitWidth="220" fitHeight="220" preserveRatio="true"/>
+                <Label fx:id="qrCaption" text="No QR generated yet" style="-fx-text-fill: #64748b;"/>
+                <Button fx:id="saveBtn" styleClass="btn-outline" text="Save QR as PNG" onAction="#onSavePng" disable="true"/>
+            </VBox>
+            <VBox styleClass="card" spacing="12" minWidth="360" HBox.hgrow="ALWAYS">
+                <Label styleClass="chart-title" text="Scan QR Code (camera / image)"/>
+                <Label text="Pick a QR image file. The decoded student is automatically marked PRESENT for today with method = QR."
+                       wrapText="true" style="-fx-text-fill: #64748b; -fx-font-size: 12px;"/>
+                <Button styleClass="btn-info" text="Choose QR Image" onAction="#onScanImage"/>
+                <ImageView fx:id="scanPreview" fitWidth="220" fitHeight="220" preserveRatio="true"/>
+                <Label fx:id="scanResult" text="Not scanned yet" wrapText="true" style="-fx-text-fill: #64748b;"/>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>
