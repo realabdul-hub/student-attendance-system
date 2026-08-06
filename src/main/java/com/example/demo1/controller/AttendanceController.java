@@ -34,6 +34,12 @@ import java.util.List;
 public class AttendanceController {
 
     @FXML
+    private ComboBox<String> facultyCombo;
+    @FXML
+    private ComboBox<String> departmentCombo;
+    @FXML
+    private ComboBox<String> programCombo;
+    @FXML
     private ComboBox<String> courseCombo;
     @FXML
     private DatePicker datePicker;
@@ -62,10 +68,14 @@ public class AttendanceController {
     public void initialize() {
         datePicker.setValue(LocalDate.now());
         try {
-            courseCombo.getItems().setAll(new StudentDAO().distinctCourses());
+            StudentDAO dao = new StudentDAO();
+            facultyCombo.getItems().setAll(dao.distinctFaculties());
+            departmentCombo.getItems().setAll(dao.distinctDepartments());
+            programCombo.getItems().setAll(dao.distinctPrograms());
+            courseCombo.getItems().setAll(dao.distinctCourses());
         } catch (SQLException e) {
             e.printStackTrace();
-            Toast.error(MainApplication.primaryStage, "Could not load courses: " + e.getMessage());
+            Toast.error(MainApplication.primaryStage, "Could not load filters: " + e.getMessage());
         }
         colStudentId.setCellValueFactory(new PropertyValueFactory<>("studentId"));
         colName.setCellValueFactory(new PropertyValueFactory<>("studentName"));
@@ -121,6 +131,9 @@ public class AttendanceController {
 
     @FXML
     private void onLoad() {
+        String faculty = comboValue(facultyCombo);
+        String department = comboValue(departmentCombo);
+        String program = comboValue(programCombo);
         String course = courseCombo.getValue();
         LocalDate date = datePicker.getValue();
         if (course == null || course.trim().isEmpty()) {
@@ -141,10 +154,22 @@ public class AttendanceController {
                 if (!course.equalsIgnoreCase(s.getCourse())) {
                     continue;
                 }
+                if (!faculty.isEmpty() && !faculty.equalsIgnoreCase(s.getFaculty())) {
+                    continue;
+                }
+                if (!department.isEmpty() && !department.equalsIgnoreCase(s.getDepartment())) {
+                    continue;
+                }
+                if (!program.isEmpty() && !program.equalsIgnoreCase(s.getProgram())) {
+                    continue;
+                }
                 Attendance a = new Attendance();
                 a.setStudentId(s.getStudentId());
                 a.setStudentName(s.getFullName());
                 a.setCourse(course);
+                a.setFaculty(s.getFaculty());
+                a.setDepartment(s.getDepartment());
+                a.setProgram(s.getProgram());
                 a.setDate(date);
                 a.setStatus("PRESENT");
                 a.setTimeIn(LocalTime.now());
@@ -164,7 +189,7 @@ public class AttendanceController {
                     + " on " + date);
             if (loaded == 0) {
                 Toast.warning(MainApplication.primaryStage,
-                        "No students found for this course. Add students first.");
+                        "No students found for these filters. Add students first.");
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -235,6 +260,9 @@ public class AttendanceController {
                 a.setStudentId(student.getStudentId());
                 a.setStudentName(student.getFullName());
                 a.setCourse(courseCombo.getValue() == null ? student.getCourse() : courseCombo.getValue());
+                a.setFaculty(student.getFaculty());
+                a.setDepartment(student.getDepartment());
+                a.setProgram(student.getProgram());
                 a.setDate(datePicker.getValue() == null ? LocalDate.now() : datePicker.getValue());
                 a.setLocation(locationField.getText());
                 rows.add(a);
@@ -279,5 +307,10 @@ public class AttendanceController {
         } catch (SQLException e) {
             return null;
         }
+    }
+
+    private static String comboValue(ComboBox<String> combo) {
+        String value = combo.getValue();
+        return value == null ? "" : value.trim();
     }
 }

@@ -47,12 +47,13 @@ public class StudentDAO {
         String sql = """
                 SELECT * FROM students
                 WHERE student_id LIKE ? OR full_name LIKE ? OR email LIKE ? OR course LIKE ?
+                   OR faculty LIKE ? OR department LIKE ? OR program LIKE ?
                 ORDER BY full_name
                 """;
         String like = "%" + (query == null ? "" : query.trim()) + "%";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
-            for (int i = 1; i <= 4; i++) {
+            for (int i = 1; i <= 7; i++) {
                 ps.setString(i, like);
             }
             try (ResultSet rs = ps.executeQuery()) {
@@ -81,8 +82,9 @@ public class StudentDAO {
             return false;
         }
         String sql = """
-                INSERT INTO students(student_id, full_name, email, phone, course, year_level, gender, dob, address, photo_path)
-                VALUES (?,?,?,?,?,?,?,?,?,?)
+                INSERT INTO students(student_id, full_name, email, phone, faculty, department, program, course,
+                                     year_level, gender, dob, address, photo_path)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
                 """;
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -90,12 +92,15 @@ public class StudentDAO {
             ps.setString(2, s.getFullName());
             ps.setString(3, s.getEmail());
             ps.setString(4, s.getPhone());
-            ps.setString(5, s.getCourse());
-            ps.setString(6, s.getYearLevel());
-            ps.setString(7, s.getGender());
-            ps.setDate(8, DateUtil.toSql(s.getDob()));
-            ps.setString(9, s.getAddress());
-            ps.setString(10, s.getPhotoPath());
+            ps.setString(5, s.getFaculty());
+            ps.setString(6, s.getDepartment());
+            ps.setString(7, s.getProgram());
+            ps.setString(8, s.getCourse());
+            ps.setString(9, s.getYearLevel());
+            ps.setString(10, s.getGender());
+            ps.setDate(11, DateUtil.toSql(s.getDob()));
+            ps.setString(12, s.getAddress());
+            ps.setString(13, s.getPhotoPath());
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) {
@@ -108,8 +113,9 @@ public class StudentDAO {
 
     public boolean update(Student s) throws SQLException {
         String sql = """
-                UPDATE students SET student_id = ?, full_name = ?, email = ?, phone = ?, course = ?,
-                year_level = ?, gender = ?, dob = ?, address = ?, photo_path = ? WHERE id = ?
+                UPDATE students SET student_id = ?, full_name = ?, email = ?, phone = ?, faculty = ?,
+                department = ?, program = ?, course = ?, year_level = ?, gender = ?, dob = ?, address = ?, photo_path = ?
+                WHERE id = ?
                 """;
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -117,13 +123,16 @@ public class StudentDAO {
             ps.setString(2, s.getFullName());
             ps.setString(3, s.getEmail());
             ps.setString(4, s.getPhone());
-            ps.setString(5, s.getCourse());
-            ps.setString(6, s.getYearLevel());
-            ps.setString(7, s.getGender());
-            ps.setDate(8, DateUtil.toSql(s.getDob()));
-            ps.setString(9, s.getAddress());
-            ps.setString(10, s.getPhotoPath());
-            ps.setInt(11, s.getId());
+            ps.setString(5, s.getFaculty());
+            ps.setString(6, s.getDepartment());
+            ps.setString(7, s.getProgram());
+            ps.setString(8, s.getCourse());
+            ps.setString(9, s.getYearLevel());
+            ps.setString(10, s.getGender());
+            ps.setDate(11, DateUtil.toSql(s.getDob()));
+            ps.setString(12, s.getAddress());
+            ps.setString(13, s.getPhotoPath());
+            ps.setInt(14, s.getId());
             return ps.executeUpdate() > 0;
         }
     }
@@ -135,6 +144,45 @@ public class StudentDAO {
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;
         }
+    }
+
+    public List<String> distinctFaculties() throws SQLException {
+        List<String> list = new ArrayList<>();
+        String sql = "SELECT DISTINCT faculty FROM students WHERE faculty IS NOT NULL AND faculty <> '' ORDER BY faculty";
+        try (Connection c = DBConnection.getConnection();
+             Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                list.add(rs.getString(1));
+            }
+        }
+        return list;
+    }
+
+    public List<String> distinctDepartments() throws SQLException {
+        List<String> list = new ArrayList<>();
+        String sql = "SELECT DISTINCT department FROM students WHERE department IS NOT NULL AND department <> '' ORDER BY department";
+        try (Connection c = DBConnection.getConnection();
+             Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                list.add(rs.getString(1));
+            }
+        }
+        return list;
+    }
+
+    public List<String> distinctPrograms() throws SQLException {
+        List<String> list = new ArrayList<>();
+        String sql = "SELECT DISTINCT program FROM students WHERE program IS NOT NULL AND program <> '' ORDER BY program";
+        try (Connection c = DBConnection.getConnection();
+             Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                list.add(rs.getString(1));
+            }
+        }
+        return list;
     }
 
     public List<String> distinctCourses() throws SQLException {
@@ -180,6 +228,9 @@ public class StudentDAO {
         s.setFullName(rs.getString("full_name"));
         s.setEmail(rs.getString("email"));
         s.setPhone(rs.getString("phone"));
+        s.setFaculty(rs.getString("faculty"));
+        s.setDepartment(rs.getString("department"));
+        s.setProgram(rs.getString("program"));
         s.setCourse(rs.getString("course"));
         s.setYearLevel(rs.getString("year_level"));
         s.setGender(rs.getString("gender"));

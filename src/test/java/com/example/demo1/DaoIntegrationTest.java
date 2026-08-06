@@ -9,6 +9,7 @@ import com.example.demo1.model.Student;
 import com.example.demo1.model.User;
 import com.example.demo1.util.PasswordUtil;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
@@ -84,6 +85,14 @@ class DaoIntegrationTest {
         }
     }
 
+    @AfterEach
+    void wipeData() throws Exception {
+        try (Connection c = DBConnection.getConnection(); Statement st = c.createStatement()) {
+            st.executeUpdate("DELETE FROM attendance");
+            st.executeUpdate("DELETE FROM students");
+        }
+    }
+
     @Test
     void defaultAdminIsSeeded() throws Exception {
         User admin = new UserDAO().findByUsername("admin");
@@ -134,6 +143,9 @@ class DaoIntegrationTest {
         s.setFullName("Alice Wanjiru");
         s.setEmail("alice@example.com");
         s.setPhone("0712-000000");
+        s.setFaculty("Applied Sciences");
+        s.setDepartment("Computer Science");
+        s.setProgram("BSc Computer Science");
         s.setCourse("Computer Science");
         s.setYearLevel("Year 2");
         s.setGender("Female");
@@ -145,9 +157,14 @@ class DaoIntegrationTest {
         assertFalse(dao.insert(s), "duplicate student_id must be rejected");
         assertTrue(dao.exists("IT-2024-001"));
 
-        assertEquals("Alice Wanjiru", dao.findById(s.getId()).getFullName());
+        Student loaded = dao.findById(s.getId());
+        assertEquals("Alice Wanjiru", loaded.getFullName());
+        assertEquals("Applied Sciences", loaded.getFaculty());
+        assertEquals("Computer Science", loaded.getDepartment());
+        assertEquals("BSc Computer Science", loaded.getProgram());
         assertEquals(1, dao.search("wanjiru").size());
         assertEquals(1, dao.search("IT-2024").size());
+        assertEquals(1, dao.search("Applied Sciences").size());
 
         s.setPhone("0733-111111");
         assertTrue(dao.update(s));
@@ -155,6 +172,50 @@ class DaoIntegrationTest {
 
         assertTrue(dao.delete(s.getId()));
         assertNull(dao.findById(s.getId()));
+    }
+
+    @Test
+    void attendanceFiltersByFacultyDepartmentProgramCourse() throws Exception {
+        StudentDAO sdao = new StudentDAO();
+        Student s = new Student();
+        s.setStudentId("IT-2024-007");
+        s.setFullName("Grace Mwangi");
+        s.setFaculty("Applied Sciences");
+        s.setDepartment("Computer Science");
+        s.setProgram("BSc Software Engineering");
+        s.setCourse("Software Engineering");
+        assertTrue(sdao.insert(s));
+
+        AttendanceDAO dao = new AttendanceDAO();
+        LocalDate today = LocalDate.now();
+        Attendance a = new Attendance();
+        a.setStudentId("IT-2024-007");
+        a.setCourse("Software Engineering");
+        a.setFaculty("Applied Sciences");
+        a.setDepartment("Computer Science");
+        a.setProgram("BSc Software Engineering");
+        a.setDate(today);
+        a.setStatus("LATE");
+        a.setTimeIn(LocalTime.of(9, 30));
+        a.setMethod("MANUAL");
+        dao.markSingle(a);
+
+        assertEquals(1, dao.findByFilters("Applied Sciences", "", "", "", today, today, "").size());
+        assertEquals(1, dao.findByFilters("", "Computer Science", "", "", today, today, "").size());
+        assertEquals(1, dao.findByFilters("", "", "BSc Software Engineering", "", today, today, "").size());
+        assertEquals(1, dao.findByFilters("Applied Sciences", "Computer Science", "BSc Software Engineering",
+                "Software Engineering", today, today, "").size());
+        assertEquals(0, dao.findByFilters("Engineering", "", "", "", today, today, "").size(),
+                "non-matching faculty must be excluded");
+        assertEquals("LATE", dao.findByFilters("Applied Sciences", "", "", "", today, today, "").get(0).getStatus());
+        assertEquals("Applied Sciences", dao.findByFilters("Applied Sciences", "", "", "", today, today, "")
+                .get(0).getFaculty());
+
+        long[] summary = dao.summary("Applied Sciences", "", "", "", today, today, "");
+        assertEquals(1, summary[0], "filtered summary total");
+        assertEquals(1, summary[1], "late counts as present for the rate");
+
+        sdao.delete(s.getId());
     }
 
     @Test

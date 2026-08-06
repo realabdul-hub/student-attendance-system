@@ -83,6 +83,8 @@ public final class Settings {
     public void setDbUser(String v) { set("db.user", v); }
     public String getDbPassword() { return get("db.password", ""); }
     public void setDbPassword(String v) { set("db.password", v); }
+    public boolean isDbUseSsl() { return getBool("db.useSsl", false); }
+    public void setDbUseSsl(boolean v) { setBool("db.useSsl", v); }
 
     // ----- Appearance -----
     public boolean isDarkTheme() { return getBool("theme.dark", false); }

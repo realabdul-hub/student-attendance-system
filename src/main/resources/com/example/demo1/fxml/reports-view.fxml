@@ -25,15 +25,28 @@
                 <Insets top="16" left="20" right="20"/>
             </VBox.margin>
             <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label styleClass="field-label" text="Faculty"/>
+                <ComboBox fx:id="facultyCombo" prefWidth="130" promptText="All faculties"/>
+                <Label styleClass="field-label" text="Dept"/>
+                <ComboBox fx:id="departmentCombo" prefWidth="130" promptText="All departments"/>
+                <Label styleClass="field-label" text="Program"/>
+                <ComboBox fx:id="programCombo" prefWidth="130" promptText="All programs"/>
                 <Label styleClass="field-label" text="Course"/>
-                <ComboBox fx:id="courseCombo" prefWidth="170" promptText="All courses"/>
+                <ComboBox fx:id="courseCombo" prefWidth="130" promptText="All courses"/>
+                <TextField fx:id="searchField" promptText="Search student..." prefWidth="170"/>
+                <Button styleClass="btn-info" text="Generate" onAction="#onGenerate"/>
+                <Button styleClass="btn-outline" text="Reset" onAction="#onReset"/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT">
                 <Label styleClass="field-label" text="From"/>
                 <DatePicker fx:id="fromPicker"/>
                 <Label styleClass="field-label" text="To"/>
                 <DatePicker fx:id="toPicker"/>
-                <TextField fx:id="searchField" promptText="Search student..." prefWidth="170"/>
-                <Button styleClass="btn-info" text="Generate" onAction="#onGenerate"/>
-                <Button styleClass="btn-outline" text="Reset" onAction="#onReset"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button styleClass="btn-outline" text="Export PDF" onAction="#onPdf"/>
+                <Button styleClass="btn-outline" text="Export Excel" onAction="#onExcel"/>
+                <Button styleClass="btn-outline" text="Export CSV" onAction="#onCsv"/>
+                <Button styleClass="btn-info" text="Email Report" onAction="#onEmail"/>
             </HBox>
             <HBox spacing="12" alignment="CENTER_LEFT">
                 <VBox styleClass="card" minWidth="130">
@@ -52,11 +65,6 @@
                     <Label styleClass="stat-label" text="Attendance Rate"/>
                     <Label fx:id="statRate" styleClass="stat-value stat-amber" text="0%"/>
                 </VBox>
-                <Region HBox.hgrow="ALWAYS"/>
-                <Button styleClass="btn-outline" text="Export PDF" onAction="#onPdf"/>
-                <Button styleClass="btn-outline" text="Export Excel" onAction="#onExcel"/>
-                <Button styleClass="btn-outline" text="Export CSV" onAction="#onCsv"/>
-                <Button styleClass="btn-info" text="Email Report" onAction="#onEmail"/>
             </HBox>
         </VBox>
     </top>

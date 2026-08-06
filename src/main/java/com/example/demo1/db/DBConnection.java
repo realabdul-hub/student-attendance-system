@@ -27,21 +27,26 @@ public final class DBConnection {
             throw new SQLException("MySQL JDBC driver not found", e);
         }
 
-        String baseUrl = "jdbc:mysql://" + settings.getDbHost() + ":" + settings.getDbPort()
-                + "/?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
+        String baseUrl = buildUrl(settings, false);
         try (Connection c = DriverManager.getConnection(baseUrl, settings.getDbUser(), settings.getDbPassword());
              Statement st = c.createStatement()) {
-            st.executeUpdate("CREATE DATABASE IF NOT EXISTS `" + settings.getDbName()
-                    + "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            try {
+                st.executeUpdate("CREATE DATABASE IF NOT EXISTS `" + settings.getDbName()
+                        + "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            } catch (SQLException ignored) {
+                // Hosted MySQL usually pre-creates the database and the account may not be allowed to run
+                // CREATE DATABASE. If the database really does not exist, the per-database connection below
+                // fails with a clear error.
+            }
         }
 
-        url = "jdbc:mysql://" + settings.getDbHost() + ":" + settings.getDbPort() + "/" + settings.getDbName()
-                + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
+        url = buildUrl(settings, true);
         user = settings.getDbUser();
         pass = settings.getDbPassword();
         configured = true;
 
         createTables();
+        migrate();
         ensureDefaultAdmin();
     }
 
@@ -57,11 +62,21 @@ public final class DBConnection {
     }
 
     public static void testConnection(Settings settings) throws SQLException {
-        String testUrl = "jdbc:mysql://" + settings.getDbHost() + ":" + settings.getDbPort() + "/"
-                + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
-        try (Connection c = DriverManager.getConnection(testUrl, settings.getDbUser(), settings.getDbPassword())) {
+        try (Connection c = DriverManager.getConnection(
+                buildUrl(settings, false), settings.getDbUser(), settings.getDbPassword())) {
             // connection acquired = OK
         }
+    }
+
+    private static String buildUrl(Settings settings, boolean includeDb) {
+        StringBuilder sb = new StringBuilder("jdbc:mysql://")
+                .append(settings.getDbHost()).append(":").append(settings.getDbPort());
+        if (includeDb) {
+            sb.append("/").append(settings.getDbName());
+        }
+        sb.append("?useSSL=").append(settings.isDbUseSsl())
+                .append("&allowPublicKeyRetrieval=true&serverTimezone=UTC");
+        return sb.toString();
     }
 
     private static void createTables() throws SQLException {
@@ -82,6 +97,9 @@ public final class DBConnection {
                   full_name VARCHAR(100) NOT NULL,
                   email VARCHAR(100),
                   phone VARCHAR(20),
+                  faculty VARCHAR(80),
+                  department VARCHAR(80),
+                  program VARCHAR(80),
                   course VARCHAR(50),
                   year_level VARCHAR(20),
                   gender VARCHAR(10),
@@ -95,6 +113,9 @@ public final class DBConnection {
                   id INT AUTO_INCREMENT PRIMARY KEY,
                   student_id VARCHAR(20) NOT NULL,
                   course VARCHAR(50) NOT NULL,
+                  faculty VARCHAR(80),
+                  department VARCHAR(80),
+                  program VARCHAR(80),
                   attendance_date DATE NOT NULL,
                   status VARCHAR(10) NOT NULL,
                   time_in TIME,
@@ -109,6 +130,35 @@ public final class DBConnection {
             st.executeUpdate(users);
             st.executeUpdate(students);
             st.executeUpdate(attendance);
+        }
+    }
+
+    /** Adds columns introduced in later versions (student faculty/department/program filters). */
+    private static void migrate() throws SQLException {
+        try (Connection c = getConnection()) {
+            ensureColumn(c, "students", "faculty", "VARCHAR(80)");
+            ensureColumn(c, "students", "department", "VARCHAR(80)");
+            ensureColumn(c, "students", "program", "VARCHAR(80)");
+            ensureColumn(c, "attendance", "faculty", "VARCHAR(80)");
+            ensureColumn(c, "attendance", "department", "VARCHAR(80)");
+            ensureColumn(c, "attendance", "program", "VARCHAR(80)");
+        }
+    }
+
+    private static void ensureColumn(Connection c, String table, String column, String ddl) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT COUNT(*) FROM information_schema.columns "
+                        + "WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?")) {
+            ps.setString(1, table);
+            ps.setString(2, column);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                if (rs.getInt(1) == 0) {
+                    try (Statement st = c.createStatement()) {
+                        st.executeUpdate("ALTER TABLE `" + table + "` ADD COLUMN `" + column + "` " + ddl);
+                    }
+                }
+            }
         }
     }
 

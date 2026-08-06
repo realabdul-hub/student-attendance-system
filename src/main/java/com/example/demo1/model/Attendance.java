@@ -9,6 +9,9 @@ public class Attendance {
     private String studentId;
     private String studentName;
     private String course;
+    private String faculty;
+    private String department;
+    private String program;
     private LocalDate date;
     private String status;
     private LocalTime timeIn;
@@ -48,6 +51,30 @@ public class Attendance {
 
     public void setCourse(String course) {
         this.course = course;
+    }
+
+    public String getFaculty() {
+        return faculty;
+    }
+
+    public void setFaculty(String faculty) {
+        this.faculty = faculty;
+    }
+
+    public String getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(String department) {
+        this.department = department;
+    }
+
+    public String getProgram() {
+        return program;
+    }
+
+    public void setProgram(String program) {
+        this.program = program;
     }
 
     public LocalDate getDate() {

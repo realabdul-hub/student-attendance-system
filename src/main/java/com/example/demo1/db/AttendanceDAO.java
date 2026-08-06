@@ -32,18 +32,22 @@ public class AttendanceDAO {
                 del.executeUpdate();
             }
             String sql = """
-                    INSERT INTO attendance(student_id, course, attendance_date, status, time_in, method, location)
-                    VALUES (?,?,?,?,?,?,?)
+                    INSERT INTO attendance(student_id, course, faculty, department, program,
+                                           attendance_date, status, time_in, method, location)
+                    VALUES (?,?,?,?,?,?,?,?,?,?)
                     """;
             try (PreparedStatement ins = c.prepareStatement(sql)) {
                 for (Attendance a : records) {
                     ins.setString(1, a.getStudentId());
                     ins.setString(2, a.getCourse());
-                    ins.setDate(3, DateUtil.toSql(a.getDate()));
-                    ins.setString(4, a.getStatus());
-                    ins.setTime(5, DateUtil.toSqlTime(a.getTimeIn()));
-                    ins.setString(6, a.getMethod());
-                    ins.setString(7, a.getLocation());
+                    ins.setString(3, a.getFaculty());
+                    ins.setString(4, a.getDepartment());
+                    ins.setString(5, a.getProgram());
+                    ins.setDate(6, DateUtil.toSql(a.getDate()));
+                    ins.setString(7, a.getStatus());
+                    ins.setTime(8, DateUtil.toSqlTime(a.getTimeIn()));
+                    ins.setString(9, a.getMethod());
+                    ins.setString(10, a.getLocation());
                     ins.addBatch();
                 }
                 ins.executeBatch();
@@ -52,49 +56,66 @@ public class AttendanceDAO {
         }
     }
 
-    /** Marks a single record (QR / fingerprint / manual). Updates if the student already has a record that date. */
+    /** Marks a single record (QR / fingerprint / manual / student self-mark). Updates if the student already has a record that date. */
     public void markSingle(Attendance a) throws SQLException {
         String upsert = """
-                INSERT INTO attendance(student_id, course, attendance_date, status, time_in, method, location)
-                VALUES (?,?,?,?,?,?,?)
+                INSERT INTO attendance(student_id, course, faculty, department, program,
+                                       attendance_date, status, time_in, method, location)
+                VALUES (?,?,?,?,?,?,?,?,?,?)
                 ON DUPLICATE KEY UPDATE
+                  course = VALUES(course),
+                  faculty = VALUES(faculty), department = VALUES(department), program = VALUES(program),
                   status = VALUES(status), time_in = VALUES(time_in), method = VALUES(method), location = VALUES(location)
                 """;
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(upsert)) {
             ps.setString(1, a.getStudentId());
             ps.setString(2, a.getCourse());
-            ps.setDate(3, DateUtil.toSql(a.getDate()));
-            ps.setString(4, a.getStatus());
-            ps.setTime(5, DateUtil.toSqlTime(a.getTimeIn()));
-            ps.setString(6, a.getMethod());
-            ps.setString(7, a.getLocation());
+            ps.setString(3, a.getFaculty());
+            ps.setString(4, a.getDepartment());
+            ps.setString(5, a.getProgram());
+            ps.setDate(6, DateUtil.toSql(a.getDate()));
+            ps.setString(7, a.getStatus());
+            ps.setTime(8, DateUtil.toSqlTime(a.getTimeIn()));
+            ps.setString(9, a.getMethod());
+            ps.setString(10, a.getLocation());
             ps.executeUpdate();
         }
     }
 
     public List<Attendance> findByFilters(String course, LocalDate from, LocalDate to, String search) throws SQLException {
+        return findByFilters("", "", "", course, from, to, search);
+    }
+
+    public List<Attendance> findByFilters(String faculty, String department, String program,
+                                          String course, LocalDate from, LocalDate to, String search) throws SQLException {
         List<Attendance> list = new ArrayList<>();
         String sql = """
                 SELECT a.*, s.full_name AS student_name
                 FROM attendance a
                 LEFT JOIN students s ON s.student_id = a.student_id
-                WHERE (? = '' OR a.course = ?)
+                WHERE (? = '' OR a.faculty = ?)
+                  AND (? = '' OR a.department = ?)
+                  AND (? = '' OR a.program = ?)
+                  AND (? = '' OR a.course = ?)
                   AND a.attendance_date >= ? AND a.attendance_date <= ?
                   AND (? = '' OR a.student_id LIKE ? OR s.full_name LIKE ? OR a.status LIKE ?)
                 ORDER BY a.attendance_date DESC, s.full_name
                 """;
         String like = "%" + (search == null ? "" : search.trim()) + "%";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, course == null ? "" : course);
-            ps.setString(2, course == null ? "" : course);
-            ps.setDate(3, DateUtil.toSql(from == null ? LocalDate.of(1900, 1, 1) : from));
-            ps.setDate(4, DateUtil.toSql(to == null ? LocalDate.of(2099, 12, 31) : to));
-            ps.setString(5, like);
-            ps.setString(6, like);
-            ps.setString(7, like);
-            ps.setString(8, like);
+        String f = nvl(faculty), d = nvl(department), p = nvl(program), c = nvl(course);
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, f); ps.setString(2, f);
+            ps.setString(3, d); ps.setString(4, d);
+            ps.setString(5, p); ps.setString(6, p);
+            ps.setString(7, c); ps.setString(8, c);
+            ps.setDate(9, DateUtil.toSql(from == null ? LocalDate.of(1900, 1, 1) : from));
+            ps.setDate(10, DateUtil.toSql(to == null ? LocalDate.of(2099, 12, 31) : to));
+            ps.setString(11, like);
+            ps.setString(12, like);
+            ps.setString(13, like);
+            ps.setString(14, like);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(map(rs));
@@ -133,6 +154,11 @@ public class AttendanceDAO {
     }
 
     public long[] summary(String course, LocalDate from, LocalDate to, String search) throws SQLException {
+        return summary("", "", "", course, from, to, search);
+    }
+
+    public long[] summary(String faculty, String department, String program,
+                          String course, LocalDate from, LocalDate to, String search) throws SQLException {
         String sql = """
                 SELECT COUNT(*) AS total,
                        SUM(CASE WHEN status = 'PRESENT' OR status = 'LATE' THEN 1 ELSE 0 END) AS present,
@@ -140,20 +166,26 @@ public class AttendanceDAO {
                        SUM(CASE WHEN status = 'LATE' THEN 1 ELSE 0 END) AS late
                 FROM attendance a
                 LEFT JOIN students s ON s.student_id = a.student_id
-                WHERE (? = '' OR a.course = ?)
+                WHERE (? = '' OR a.faculty = ?)
+                  AND (? = '' OR a.department = ?)
+                  AND (? = '' OR a.program = ?)
+                  AND (? = '' OR a.course = ?)
                   AND a.attendance_date >= ? AND a.attendance_date <= ?
                   AND (? = '' OR a.student_id LIKE ? OR s.full_name LIKE ?)
                 """;
         String like = "%" + (search == null ? "" : search.trim()) + "%";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, course == null ? "" : course);
-            ps.setString(2, course == null ? "" : course);
-            ps.setDate(3, DateUtil.toSql(from == null ? LocalDate.of(1900, 1, 1) : from));
-            ps.setDate(4, DateUtil.toSql(to == null ? LocalDate.of(2099, 12, 31) : to));
-            ps.setString(5, like);
-            ps.setString(6, like);
-            ps.setString(7, like);
+        String f = nvl(faculty), d = nvl(department), p = nvl(program), c = nvl(course);
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, f); ps.setString(2, f);
+            ps.setString(3, d); ps.setString(4, d);
+            ps.setString(5, p); ps.setString(6, p);
+            ps.setString(7, c); ps.setString(8, c);
+            ps.setDate(9, DateUtil.toSql(from == null ? LocalDate.of(1900, 1, 1) : from));
+            ps.setDate(10, DateUtil.toSql(to == null ? LocalDate.of(2099, 12, 31) : to));
+            ps.setString(11, like);
+            ps.setString(12, like);
+            ps.setString(13, like);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 long total = rs.getLong("total");
@@ -239,6 +271,9 @@ public class AttendanceDAO {
         a.setId(rs.getInt("id"));
         a.setStudentId(rs.getString("student_id"));
         a.setCourse(rs.getString("course"));
+        a.setFaculty(rs.getString("faculty"));
+        a.setDepartment(rs.getString("department"));
+        a.setProgram(rs.getString("program"));
         a.setDate(DateUtil.fromSql(rs.getDate("attendance_date")));
         a.setStatus(rs.getString("status"));
         a.setTimeIn(DateUtil.fromSqlTime(rs.getTime("time_in")));
@@ -250,5 +285,9 @@ public class AttendanceDAO {
             // column only present in joined queries
         }
         return a;
+    }
+
+    private static String nvl(String s) {
+        return s == null ? "" : s;
     }
 }

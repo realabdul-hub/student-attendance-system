@@ -38,6 +38,12 @@ public class StudentDialogController {
     @FXML
     private TextField addressField;
     @FXML
+    private ComboBox<String> facultyCombo;
+    @FXML
+    private ComboBox<String> departmentCombo;
+    @FXML
+    private ComboBox<String> programCombo;
+    @FXML
     private ComboBox<String> courseCombo;
     @FXML
     private ComboBox<String> yearCombo;
@@ -55,17 +61,29 @@ public class StudentDialogController {
     public void initialize() {
         yearCombo.getItems().setAll("Year 1", "Year 2", "Year 3", "Year 4");
         genderCombo.getItems().setAll("Male", "Female", "Other");
-        List<String> courses = new ArrayList<>(COMMON_COURSES);
+        populateSuggestions(facultyCombo, List.of(), () -> new StudentDAO().distinctFaculties());
+        populateSuggestions(departmentCombo, List.of(), () -> new StudentDAO().distinctDepartments());
+        populateSuggestions(programCombo, List.of(), () -> new StudentDAO().distinctPrograms());
+        populateSuggestions(courseCombo, COMMON_COURSES, () -> new StudentDAO().distinctCourses());
+    }
+
+    private void populateSuggestions(ComboBox<String> combo, List<String> defaults, SqlListSupplier loader) {
+        List<String> items = new ArrayList<>(defaults);
         try {
-            for (String c : new StudentDAO().distinctCourses()) {
-                if (!courses.contains(c)) {
-                    courses.add(c);
+            for (String value : loader.load()) {
+                if (!items.contains(value)) {
+                    items.add(value);
                 }
             }
         } catch (SQLException ignored) {
             // keep defaults
         }
-        courseCombo.getItems().setAll(courses);
+        combo.getItems().setAll(items);
+    }
+
+    @FunctionalInterface
+    private interface SqlListSupplier {
+        List<String> load() throws SQLException;
     }
 
     public void setExisting(Student student) {
@@ -78,6 +96,9 @@ public class StudentDialogController {
         nameField.setText(student.getFullName());
         emailField.setText(student.getEmail());
         phoneField.setText(student.getPhone());
+        facultyCombo.setValue(student.getFaculty());
+        departmentCombo.setValue(student.getDepartment());
+        programCombo.setValue(student.getProgram());
         courseCombo.setValue(student.getCourse());
         yearCombo.setValue(student.getYearLevel());
         genderCombo.setValue(student.getGender());
@@ -106,6 +127,9 @@ public class StudentDialogController {
         s.setFullName(nameField.getText().trim());
         s.setEmail(emailField.getText().trim());
         s.setPhone(phoneField.getText().trim());
+        s.setFaculty(comboText(facultyCombo));
+        s.setDepartment(comboText(departmentCombo));
+        s.setProgram(comboText(programCombo));
         s.setCourse(comboText(courseCombo));
         s.setYearLevel(yearCombo.getValue());
         s.setGender(genderCombo.getValue());

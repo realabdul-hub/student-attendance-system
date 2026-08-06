@@ -39,6 +39,12 @@ public class StudentsController {
     @FXML
     private TableColumn<Student, String> colName;
     @FXML
+    private TableColumn<Student, String> colFaculty;
+    @FXML
+    private TableColumn<Student, String> colDepartment;
+    @FXML
+    private TableColumn<Student, String> colProgram;
+    @FXML
     private TableColumn<Student, String> colCourse;
     @FXML
     private TableColumn<Student, String> colYear;
@@ -55,6 +61,9 @@ public class StudentsController {
     public void initialize() {
         colStudentId.setCellValueFactory(new PropertyValueFactory<>("studentId"));
         colName.setCellValueFactory(new PropertyValueFactory<>("fullName"));
+        colFaculty.setCellValueFactory(new PropertyValueFactory<>("faculty"));
+        colDepartment.setCellValueFactory(new PropertyValueFactory<>("department"));
+        colProgram.setCellValueFactory(new PropertyValueFactory<>("program"));
         colCourse.setCellValueFactory(new PropertyValueFactory<>("course"));
         colYear.setCellValueFactory(new PropertyValueFactory<>("yearLevel"));
         colEmail.setCellValueFactory(new PropertyValueFactory<>("email"));

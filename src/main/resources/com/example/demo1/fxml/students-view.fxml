@@ -19,7 +19,7 @@
                 <Insets top="16" left="20" right="20"/>
             </VBox.margin>
             <HBox spacing="10" alignment="CENTER_LEFT">
-                <TextField fx:id="searchField" promptText="Search by ID, name, email or course..."
+                <TextField fx:id="searchField" promptText="Search by ID, name, faculty, department, program or course..."
                            prefWidth="320" HBox.hgrow="ALWAYS" minWidth="220"/>
                 <Button styleClass="btn-info" text="Search" onAction="#onSearch"/>
                 <Button styleClass="btn-outline" text="Show All" onAction="#onShowAll"/>
@@ -41,13 +41,16 @@
                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
                 </columnResizePolicy>
                 <columns>
-                    <TableColumn fx:id="colPhoto" text="Photo" prefWidth="70" maxWidth="90"/>
-                    <TableColumn fx:id="colStudentId" text="Student ID" prefWidth="110"/>
-                    <TableColumn fx:id="colName" text="Name" prefWidth="170"/>
-                    <TableColumn fx:id="colCourse" text="Course" prefWidth="150"/>
-                    <TableColumn fx:id="colYear" text="Year" prefWidth="70"/>
-                    <TableColumn fx:id="colEmail" text="Email" prefWidth="190"/>
-                    <TableColumn fx:id="colPhone" text="Phone" prefWidth="130"/>
+                    <TableColumn fx:id="colPhoto" text="Photo" prefWidth="60" maxWidth="80"/>
+                    <TableColumn fx:id="colStudentId" text="Student ID" prefWidth="100"/>
+                    <TableColumn fx:id="colName" text="Name" prefWidth="150"/>
+                    <TableColumn fx:id="colFaculty" text="Faculty" prefWidth="120"/>
+                    <TableColumn fx:id="colDepartment" text="Department" prefWidth="120"/>
+                    <TableColumn fx:id="colProgram" text="Program" prefWidth="120"/>
+                    <TableColumn fx:id="colCourse" text="Course" prefWidth="140"/>
+                    <TableColumn fx:id="colYear" text="Year" prefWidth="60"/>
+                    <TableColumn fx:id="colEmail" text="Email" prefWidth="150"/>
+                    <TableColumn fx:id="colPhone" text="Phone" prefWidth="110"/>
                 </columns>
             </TableView>
         </StackPane>

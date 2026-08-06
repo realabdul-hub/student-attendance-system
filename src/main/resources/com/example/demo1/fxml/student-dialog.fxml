@@ -29,18 +29,24 @@
             <TextField fx:id="emailField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
             <Label text="Phone" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
             <TextField fx:id="phoneField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-            <Label text="Course" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-            <ComboBox fx:id="courseCombo" editable="true" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
-            <Label text="Year" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-            <ComboBox fx:id="yearCombo" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
-            <Label text="Gender" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
-            <ComboBox fx:id="genderCombo" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
-            <Label text="Date of Birth" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
-            <DatePicker fx:id="dobPicker" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
-            <Label text="Address" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
-            <TextField fx:id="addressField" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
-            <Label text="Photo" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
-            <HBox spacing="12" alignment="CENTER_LEFT" GridPane.rowIndex="9" GridPane.columnIndex="1">
+            <Label text="Faculty" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="facultyCombo" editable="true" promptText="e.g. Applied Sciences" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+            <Label text="Department" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="departmentCombo" editable="true" promptText="e.g. Computer Science" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+            <Label text="Program" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="programCombo" editable="true" promptText="e.g. BSc Computer Science" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+            <Label text="Course" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="courseCombo" editable="true" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+            <Label text="Year" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="yearCombo" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+            <Label text="Gender" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="genderCombo" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+            <Label text="Date of Birth" GridPane.rowIndex="10" GridPane.columnIndex="0"/>
+            <DatePicker fx:id="dobPicker" GridPane.rowIndex="10" GridPane.columnIndex="1"/>
+            <Label text="Address" GridPane.rowIndex="11" GridPane.columnIndex="0"/>
+            <TextField fx:id="addressField" GridPane.rowIndex="11" GridPane.columnIndex="1"/>
+            <Label text="Photo" GridPane.rowIndex="12" GridPane.columnIndex="0"/>
+            <HBox spacing="12" alignment="CENTER_LEFT" GridPane.rowIndex="12" GridPane.columnIndex="1">
                 <ImageView fx:id="photoView" fitWidth="84" fitHeight="84" preserveRatio="true" style="-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 6, 0, 0, 1);"/>
                 <VBox spacing="8">
                     <Button text="Upload Photo" onAction="#onUploadPhoto" styleClass="btn-outline"/>

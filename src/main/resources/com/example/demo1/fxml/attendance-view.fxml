@@ -21,13 +21,17 @@
                 <Insets top="16" left="20" right="20"/>
             </VBox.margin>
             <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label styleClass="field-label" text="Faculty"/>
+                <ComboBox fx:id="facultyCombo" prefWidth="130" promptText="All faculties"/>
+                <Label styleClass="field-label" text="Dept"/>
+                <ComboBox fx:id="departmentCombo" prefWidth="130" promptText="All departments"/>
+                <Label styleClass="field-label" text="Program"/>
+                <ComboBox fx:id="programCombo" prefWidth="130" promptText="All programs"/>
                 <Label styleClass="field-label" text="Course"/>
-                <ComboBox fx:id="courseCombo" prefWidth="190" promptText="Select course"/>
+                <ComboBox fx:id="courseCombo" prefWidth="150" promptText="Select course"/>
                 <Label styleClass="field-label" text="Date"/>
                 <DatePicker fx:id="datePicker"/>
                 <Button styleClass="btn-info" text="Load Students" onAction="#onLoad"/>
-                <Button styleClass="btn-primary" text="Scan QR" onAction="#onScanQr"/>
-                <Button styleClass="btn-outline" text="Fingerprint" onAction="#onFingerprint"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Label fx:id="methodLabel" text="Method: MANUAL" style="-fx-text-fill: #64748b;"/>
             </HBox>
@@ -35,6 +39,8 @@
                 <Label styleClass="field-label" text="Location"/>
                 <TextField fx:id="locationField" editable="false" HBox.hgrow="ALWAYS" promptText="GPS location captured automatically (simulated)"/>
                 <Button styleClass="btn-outline" text="Refresh GPS" onAction="#onGps"/>
+                <Button styleClass="btn-primary" text="Scan QR" onAction="#onScanQr"/>
+                <Button styleClass="btn-outline" text="Fingerprint" onAction="#onFingerprint"/>
             </HBox>
         </VBox>
     </top>

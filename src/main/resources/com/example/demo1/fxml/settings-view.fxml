@@ -42,6 +42,8 @@
                 <TextField fx:id="dbUserField" GridPane.rowIndex="3" GridPane.columnIndex="1" prefWidth="360"/>
                 <Label text="Password" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
                 <PasswordField fx:id="dbPassField" GridPane.rowIndex="4" GridPane.columnIndex="1" prefWidth="360"/>
+                <Label text="SSL" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                <CheckBox fx:id="dbSslCheck" text="Use SSL (required by some hosted MySQL servers)" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
             </GridPane>
             <HBox spacing="10">
                 <Button styleClass="btn-info" text="Test Connection" onAction="#onTestDb"/>

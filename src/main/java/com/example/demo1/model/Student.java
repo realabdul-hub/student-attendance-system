@@ -9,6 +9,9 @@ public class Student {
     private String fullName;
     private String email;
     private String phone;
+    private String faculty;
+    private String department;
+    private String program;
     private String course;
     private String yearLevel;
     private String gender;
@@ -57,6 +60,30 @@ public class Student {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public String getFaculty() {
+        return faculty;
+    }
+
+    public void setFaculty(String faculty) {
+        this.faculty = faculty;
+    }
+
+    public String getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(String department) {
+        this.department = department;
+    }
+
+    public String getProgram() {
+        return program;
+    }
+
+    public void setProgram(String program) {
+        this.program = program;
     }
 
     public String getCourse() {

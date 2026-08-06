@@ -7,9 +7,9 @@ A desktop Student Attendance Management System built with **JavaFX**, **FXML (Sc
 - **Login / authentication** – SHA-256 salted password hashing, role-based access
 - **User management** – create team accounts (ADMIN / TEACHER), reset passwords, delete users (with safeguards)
 - **University branding** – Koforidua Technical University logo on the login page
-- **Student management** – add, edit, delete, search students (with photo upload / camera capture)
-- **Attendance** – mark Present / Late / Absent per course per day; single record per student per date
-- **Reports & analytics** – daily attendance, per-course charts (bar + line), statistics cards
+- **Student management** – add, edit, delete, search students (with photo upload / camera capture), each with faculty, department, program and course
+- **Attendance** – mark Present / Late / Absent per course per day; single record per student per date; filter by faculty / department / program / course
+- **Reports & analytics** – daily attendance, per-course charts (bar + line), statistics cards, filtered by faculty / department / program / course
 - **QR codes** – generate student QR codes and scan them (simulated camera scanner)
 - **Export** – PDF (PDFBox), Excel (Apache POI), and CSV exports
 - **Email** – notify students by email
@@ -38,6 +38,24 @@ The app **auto-creates** the `student_attendance` schema and all tables on first
 | Username | Password |
 |----------|----------|
 | `admin`  | `admin123` |
+
+### Sharing one database across the group
+
+Every install already stores its connection settings in
+`%USERPROFILE%\.student-attendance\app.properties` (editable on the **Settings →
+Database** page). To let all group members read and write the same data:
+
+1. Create one **shared MySQL server** – the easiest is a free hosted MySQL
+   (e.g. freesqldatabase.com or db4free.net). The host emails you the host name,
+   port, database name, user and password.
+2. On **each member's machine**, open the app and go to **Settings → Database**,
+   enter the shared host / port / database / user / password, tick **Use SSL** if
+   the host requires it, then **Save & Reconnect**. The schema and default
+   `admin / admin123` account are created automatically on first connect, so the
+   first person to connect seeds everything and everyone else sees the same data.
+3. For a locally-hosted MySQL over the network instead, set the host to the
+   server PC's IP and make sure MySQL listens on the network (bind-address) and
+   port 3306 is open in its firewall.
 
 ## Run
 
@@ -93,7 +111,8 @@ Java runtime (JDK 25) and all libraries.
 
 - Pre-built zip: `target/dist/StudentAttendanceSystem-1.0.0-win.zip` (extract and
   run `StudentAttendanceSystem\StudentAttendanceSystem.exe`).
-- Target machines only need **MySQL** running; the app auto-creates the schema
+- Target machines only need **MySQL** running (or a shared hosted MySQL – see
+  "Sharing one database across the group" above); the app auto-creates the schema
   and reads its settings from `%USERPROFILE%\.student-attendance\app.properties`
   (set credentials on the Settings page if they differ from `root`/empty).
 

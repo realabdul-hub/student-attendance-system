@@ -35,6 +35,8 @@ public class SettingsController {
     @FXML
     private PasswordField dbPassField;
     @FXML
+    private CheckBox dbSslCheck;
+    @FXML
     private Label dbStatusLabel;
     @FXML
     private TextField emailHostField;
@@ -76,6 +78,7 @@ public class SettingsController {
         dbNameField.setText(s.getDbName());
         dbUserField.setText(s.getDbUser());
         dbPassField.setText(s.getDbPassword());
+        dbSslCheck.setSelected(s.isDbUseSsl());
         emailHostField.setText(s.getEmailHost());
         emailPortField.setText(s.getEmailPort());
         emailUserField.setText(s.getEmailUser());
@@ -120,6 +123,7 @@ public class SettingsController {
         s.setDbName(dbNameField.getText().trim());
         s.setDbUser(dbUserField.getText().trim());
         s.setDbPassword(dbPassField.getText());
+        s.setDbUseSsl(dbSslCheck.isSelected());
         s.save();
         try {
             DBConnection.configure(s);

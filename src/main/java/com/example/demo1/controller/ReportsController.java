@@ -46,6 +46,12 @@ public class ReportsController implements Refreshable {
     };
 
     @FXML
+    private ComboBox<String> facultyCombo;
+    @FXML
+    private ComboBox<String> departmentCombo;
+    @FXML
+    private ComboBox<String> programCombo;
+    @FXML
     private ComboBox<String> courseCombo;
     @FXML
     private DatePicker fromPicker;
@@ -117,7 +123,11 @@ public class ReportsController implements Refreshable {
         });
         table.setItems(items);
         try {
-            courseCombo.getItems().setAll(new StudentDAO().distinctCourses());
+            StudentDAO dao = new StudentDAO();
+            facultyCombo.getItems().setAll(dao.distinctFaculties());
+            departmentCombo.getItems().setAll(dao.distinctDepartments());
+            programCombo.getItems().setAll(dao.distinctPrograms());
+            courseCombo.getItems().setAll(dao.distinctCourses());
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -136,6 +146,9 @@ public class ReportsController implements Refreshable {
 
     @FXML
     private void onReset() {
+        facultyCombo.setValue(null);
+        departmentCombo.setValue(null);
+        programCombo.setValue(null);
         courseCombo.setValue(null);
         fromPicker.setValue(null);
         toPicker.setValue(null);
@@ -146,15 +159,18 @@ public class ReportsController implements Refreshable {
     private void loadReport(boolean quiet) {
         try {
             AttendanceDAO dao = new AttendanceDAO();
+            String faculty = facultyCombo.getValue();
+            String department = departmentCombo.getValue();
+            String program = programCombo.getValue();
             String course = courseCombo.getValue();
             LocalDate from = fromPicker.getValue();
             LocalDate to = toPicker.getValue();
             String search = searchField.getText();
 
-            List<Attendance> list = dao.findByFilters(course, from, to, search);
+            List<Attendance> list = dao.findByFilters(faculty, department, program, course, from, to, search);
             items.setAll(list);
 
-            long[] s = dao.summary(course, from, to, search);
+            long[] s = dao.summary(faculty, department, program, course, from, to, search);
             statTotal.setText(String.valueOf(s[0]));
             statPresent.setText(String.valueOf(s[1]));
             statAbsent.setText(String.valueOf(s[2]));
