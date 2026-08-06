@@ -5,11 +5,15 @@ import com.example.demo1.Session;
 import com.example.demo1.util.NotificationUtil;
 import com.example.demo1.util.ReminderService;
 import com.example.demo1.util.Toast;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
+import javafx.util.Duration;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -43,6 +47,7 @@ public class DashboardController {
     private Button navSettings;
 
     private final List<Button> navButtons = new ArrayList<>();
+    private Refreshable currentView;
 
     @FXML
     public void initialize() {
@@ -55,6 +60,20 @@ public class DashboardController {
                 MainApplication.primaryStage,
                 "Attendance Reminder",
                 "It's time to mark today's attendance."));
+
+        Timeline autoRefresh = new Timeline(new KeyFrame(Duration.seconds(30), e -> refreshCurrent()));
+        autoRefresh.setCycleCount(Timeline.INDEFINITE);
+        autoRefresh.play();
+    }
+
+    private void refreshCurrent() {
+        if (currentView != null) {
+            try {
+                currentView.refresh();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
     }
 
     @FXML
@@ -120,8 +139,10 @@ public class DashboardController {
 
     private void loadView(String fxml, String title, Button selected) {
         try {
-            Parent view = MainApplication.loadFxml(fxml);
+            FXMLLoader loader = MainApplication.loader(fxml);
+            Parent view = loader.load();
             contentHost.getChildren().setAll(view);
+            currentView = loader.getController() instanceof Refreshable r ? r : null;
             pageTitle.setText(title);
             for (Button b : navButtons) {
                 b.getStyleClass().remove("selected");

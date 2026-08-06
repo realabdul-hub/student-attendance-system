@@ -13,13 +13,15 @@ import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
-public class HomeController {
+public class HomeController implements Refreshable {
 
     @FXML
     private Label statStudents;
@@ -30,6 +32,8 @@ public class HomeController {
     @FXML
     private Label statRate;
     @FXML
+    private Label lastUpdatedLabel;
+    @FXML
     private BarChart<String, Number> courseChart;
     @FXML
     private PieChart todayPie;
@@ -38,10 +42,21 @@ public class HomeController {
 
     @FXML
     public void initialize() {
-        loadStats();
+        loadStats(false);
     }
 
-    private void loadStats() {
+    @Override
+    public void refresh() {
+        loadStats(true);
+    }
+
+    @FXML
+    private void onRefresh() {
+        loadStats(false);
+        Toast.success(MainApplication.primaryStage, "Dashboard refreshed");
+    }
+
+    private void loadStats(boolean quiet) {
         try {
             StudentDAO studentDAO = new StudentDAO();
             AttendanceDAO attendanceDAO = new AttendanceDAO();
@@ -64,11 +79,13 @@ public class HomeController {
                 series.getData().add(new XYChart.Data<>(String.valueOf(e.getKey()), e.getValue()));
             }
             courseChart.getData().setAll(series);
+            attachTooltips(series, " students");
 
             PieChart.Data present = new PieChart.Data("Present", today[1]);
             PieChart.Data absent = new PieChart.Data("Absent", today[2]);
             PieChart.Data late = new PieChart.Data("Late", today[3]);
             todayPie.setData(FXCollections.observableArrayList(present, absent, late));
+            attachTooltips(todayPie);
 
             LocalDate to = LocalDate.now();
             LocalDate from = to.minusDays(13);
@@ -81,9 +98,34 @@ public class HomeController {
                 trendSeries.getData().add(new XYChart.Data<>(d.format(fmt), pct == null ? 0 : pct));
             }
             trendChart.getData().setAll(trendSeries);
+            attachTooltips(trendSeries, "%");
+
+            lastUpdatedLabel.setText("Updated " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")));
         } catch (SQLException e) {
             e.printStackTrace();
-            Toast.error(MainApplication.primaryStage, "Could not load dashboard data: " + e.getMessage());
+            if (!quiet) {
+                Toast.error(MainApplication.primaryStage, "Could not load dashboard data: " + e.getMessage());
+            }
+        }
+    }
+
+    private static void attachTooltips(XYChart.Series<String, Number> series, String unit) {
+        for (XYChart.Data<String, Number> d : series.getData()) {
+            d.nodeProperty().addListener((obs, oldNode, node) -> {
+                if (node != null) {
+                    Tooltip.install(node, new Tooltip(d.getXValue() + ": " + d.getYValue() + unit));
+                }
+            });
+        }
+    }
+
+    private static void attachTooltips(PieChart pie) {
+        for (PieChart.Data d : pie.getData()) {
+            d.nodeProperty().addListener((obs, oldNode, node) -> {
+                if (node != null) {
+                    Tooltip.install(node, new Tooltip(d.getName() + ": " + (int) d.getPieValue()));
+                }
+            });
         }
     }
 }

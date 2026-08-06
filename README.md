@@ -49,6 +49,18 @@ mvnw.cmd javafx:run
 
 (On Linux/macOS: `./mvnw javafx:run`)
 
+### "JavaFX runtime components are missing" error?
+
+This happens only when an IDE (or `java`) launches `MainApplication` directly
+instead of `Launcher`. The app must always be started through the **`Launcher`**
+class, which launches JavaFX safely from the classpath:
+
+- IntelliJ: use the bundled **Run Student Attendance** run configuration
+  (`.idea/runConfigurations/Launcher.run.xml`, targets `com.example.demo1.Launcher`).
+- Command line: `mvnw.cmd javafx:run`, or run the packaged
+  `StudentAttendanceSystem.exe` from the distribution zip.
+- Never run `com.example.demo1.MainApplication` directly.
+
 ## Test
 
 ```

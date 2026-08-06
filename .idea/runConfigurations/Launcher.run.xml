@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Run Student Attendance" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.example.demo1.Launcher" />
+    <module name="demo1" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

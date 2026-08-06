@@ -3,6 +3,7 @@ package com.example.demo1.controller;
 import com.example.demo1.AppPaths;
 import com.example.demo1.MainApplication;
 import com.example.demo1.db.AttendanceDAO;
+import com.example.demo1.db.StudentDAO;
 import com.example.demo1.model.Attendance;
 import com.example.demo1.util.CsvUtil;
 import com.example.demo1.util.DateUtil;
@@ -38,7 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class ReportsController {
+public class ReportsController implements Refreshable {
 
     private static final String[] HEADERS = {
             "Date", "Student ID", "Name", "Course", "Status", "Time In", "Method", "Location"
@@ -115,12 +116,22 @@ public class ReportsController {
             }
         });
         table.setItems(items);
-        loadReport();
+        try {
+            courseCombo.getItems().setAll(new StudentDAO().distinctCourses());
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        loadReport(false);
+    }
+
+    @Override
+    public void refresh() {
+        loadReport(true);
     }
 
     @FXML
     private void onGenerate() {
-        loadReport();
+        loadReport(false);
     }
 
     @FXML
@@ -129,10 +140,10 @@ public class ReportsController {
         fromPicker.setValue(null);
         toPicker.setValue(null);
         searchField.clear();
-        loadReport();
+        loadReport(false);
     }
 
-    private void loadReport() {
+    private void loadReport(boolean quiet) {
         try {
             AttendanceDAO dao = new AttendanceDAO();
             String course = courseCombo.getValue();
@@ -164,7 +175,9 @@ public class ReportsController {
             courseChart.getData().setAll(series);
         } catch (SQLException e) {
             e.printStackTrace();
-            Toast.error(MainApplication.primaryStage, "Could not load report: " + e.getMessage());
+            if (!quiet) {
+                Toast.error(MainApplication.primaryStage, "Could not load report: " + e.getMessage());
+            }
         }
     }
 
