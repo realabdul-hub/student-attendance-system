@@ -28,7 +28,12 @@ public final class DBConnection {
         }
 
         String baseUrl = buildUrl(settings, false);
-        try (Connection c = DriverManager.getConnection(baseUrl, settings.getDbUser(), settings.getDbPassword());
+        String candidateUrl = buildUrl(settings, true);
+        String candidateUser = settings.getDbUser();
+        String candidatePass = settings.getDbPassword();
+
+        // 1. Verify the server is reachable and the account can log in (no database selected yet).
+        try (Connection c = DriverManager.getConnection(baseUrl, candidateUser, candidatePass);
              Statement st = c.createStatement()) {
             try {
                 st.executeUpdate("CREATE DATABASE IF NOT EXISTS `" + settings.getDbName()
@@ -40,14 +45,19 @@ public final class DBConnection {
             }
         }
 
-        url = buildUrl(settings, true);
-        user = settings.getDbUser();
-        pass = settings.getDbPassword();
-        configured = true;
+        // 2. Validate the full configuration (schema + admin) WITHOUT touching the current live state.
+        // Only if every step succeeds below do we swap the active connection. Otherwise the app keeps
+        // working against the previously configured database instead of going half-broken.
+        try (Connection c = DriverManager.getConnection(candidateUrl, candidateUser, candidatePass)) {
+            createTables(c);
+            migrate(c);
+            ensureDefaultAdmin(c);
+        }
 
-        createTables();
-        migrate();
-        ensureDefaultAdmin();
+        url = candidateUrl;
+        user = candidateUser;
+        pass = candidatePass;
+        configured = true;
     }
 
     public static Connection getConnection() throws SQLException {
@@ -79,7 +89,7 @@ public final class DBConnection {
         return sb.toString();
     }
 
-    private static void createTables() throws SQLException {
+    private static void createTables(Connection c) throws SQLException {
         String users = """
                 CREATE TABLE IF NOT EXISTS users (
                   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -126,7 +136,7 @@ public final class DBConnection {
                   INDEX idx_att_student (student_id),
                   INDEX idx_att_date (attendance_date)
                 )""";
-        try (Connection c = getConnection(); Statement st = c.createStatement()) {
+        try (Statement st = c.createStatement()) {
             st.executeUpdate(users);
             st.executeUpdate(students);
             st.executeUpdate(attendance);
@@ -134,15 +144,13 @@ public final class DBConnection {
     }
 
     /** Adds columns introduced in later versions (student faculty/department/program filters). */
-    private static void migrate() throws SQLException {
-        try (Connection c = getConnection()) {
-            ensureColumn(c, "students", "faculty", "VARCHAR(80)");
-            ensureColumn(c, "students", "department", "VARCHAR(80)");
-            ensureColumn(c, "students", "program", "VARCHAR(80)");
-            ensureColumn(c, "attendance", "faculty", "VARCHAR(80)");
-            ensureColumn(c, "attendance", "department", "VARCHAR(80)");
-            ensureColumn(c, "attendance", "program", "VARCHAR(80)");
-        }
+    private static void migrate(Connection c) throws SQLException {
+        ensureColumn(c, "students", "faculty", "VARCHAR(80)");
+        ensureColumn(c, "students", "department", "VARCHAR(80)");
+        ensureColumn(c, "students", "program", "VARCHAR(80)");
+        ensureColumn(c, "attendance", "faculty", "VARCHAR(80)");
+        ensureColumn(c, "attendance", "department", "VARCHAR(80)");
+        ensureColumn(c, "attendance", "program", "VARCHAR(80)");
     }
 
     private static void ensureColumn(Connection c, String table, String column, String ddl) throws SQLException {
@@ -162,9 +170,8 @@ public final class DBConnection {
         }
     }
 
-    private static void ensureDefaultAdmin() throws SQLException {
-        try (Connection c = getConnection();
-             Statement st = c.createStatement();
+    private static void ensureDefaultAdmin(Connection c) throws SQLException {
+        try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM users")) {
             rs.next();
             if (rs.getInt(1) == 0) {

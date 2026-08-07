@@ -124,6 +124,10 @@
 .btn-info:hover { -fx-background-color: #0284c7; }
 .btn-info:pressed { -fx-background-color: #0369a1; }
 
+.btn-warning { -fx-background-color: #d97706; -fx-text-fill: white; }
+.btn-warning:hover { -fx-background-color: #b45309; }
+.btn-warning:pressed { -fx-background-color: #92400e; }
+
 .btn-outline {
     -fx-background-color: transparent;
     -fx-border-color: #cbd5e1;

@@ -8,12 +8,12 @@ A desktop Student Attendance Management System built with **JavaFX**, **FXML (Sc
 - **User management** – create team accounts (ADMIN / TEACHER), reset passwords, delete users (with safeguards)
 - **University branding** – Koforidua Technical University logo on the login page
 - **Student management** – add, edit, delete, search students (with photo upload / camera capture), each with faculty, department, program and course
-- **Attendance** – mark Present / Late / Absent per course per day; single record per student per date; filter by faculty / department / program / course
+- **Attendance** – one-by-one marking: pick the course and date, then step through each student pressing **PRESENT / ABSENT / LATE** (auto-advances to the next student); a roster shows each student's status; single record per student per date; filter by faculty / department / program / course
 - **Reports & analytics** – daily attendance, per-course charts (bar + line), statistics cards, filtered by faculty / department / program / course
 - **QR codes** – generate student QR codes and scan them (simulated camera scanner)
 - **Export** – PDF (PDFBox), Excel (Apache POI), and CSV exports
 - **Email** – notify students by email
-- **Fingerprint & GPS** – simulated (demo) biometric and location capture for demonstration
+- **Fingerprint & GPS** – simulated (demo) biometric and location capture. Fingerprint is a real press-and-hold interaction: enroll a print in **Settings → Fingerprint** (press and HOLD the scan button; releasing early fails the scan), then verify it at login or when marking attendance. Login/attendance only work once a fingerprint is enrolled and enabled.
 - **Backup / restore** – CSV backup with restore, automatic export folders
 - **Notifications & reminders** – reminder service with native notifications
 - **Dark mode** – theme switching, persisted in `app.properties`

@@ -6,6 +6,7 @@ import com.example.demo1.db.StudentDAO;
 import com.example.demo1.model.Attendance;
 import com.example.demo1.model.Student;
 import com.example.demo1.util.FingerprintDialog;
+import com.example.demo1.util.ImageUtil;
 import com.example.demo1.util.LocationService;
 import com.example.demo1.util.QRUtil;
 import com.example.demo1.util.Toast;
@@ -15,21 +16,20 @@ import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
-import javafx.scene.control.TableView;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.ImageView;
 import javafx.stage.FileChooser;
-import javafx.util.Callback;
 
 import java.io.File;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class AttendanceController {
 
@@ -48,21 +48,25 @@ public class AttendanceController {
     @FXML
     private Label methodLabel;
     @FXML
-    private Label statusLabel;
+    private Label rosterStatusLabel;
     @FXML
-    private TableView<Attendance> table;
+    private Label progressLabel;
     @FXML
-    private TableColumn<Attendance, String> colStudentId;
+    private Label nameLabel;
     @FXML
-    private TableColumn<Attendance, String> colName;
+    private Label idLabel;
     @FXML
-    private TableColumn<Attendance, String> colStatus;
+    private Label detailLabel;
     @FXML
-    private TableColumn<Attendance, String> colTime;
+    private Label currentStatusLabel;
     @FXML
-    private TableColumn<Attendance, String> colMethod;
+    private ImageView photoView;
+    @FXML
+    private ListView<Attendance> rosterList;
 
     private final ObservableList<Attendance> rows = FXCollections.observableArrayList();
+    private final Map<String, String> photos = new HashMap<>();
+    private int currentIndex = 0;
 
     @FXML
     public void initialize() {
@@ -77,56 +81,28 @@ public class AttendanceController {
             e.printStackTrace();
             Toast.error(MainApplication.primaryStage, "Could not load filters: " + e.getMessage());
         }
-        colStudentId.setCellValueFactory(new PropertyValueFactory<>("studentId"));
-        colName.setCellValueFactory(new PropertyValueFactory<>("studentName"));
-        colMethod.setCellValueFactory(new PropertyValueFactory<>("method"));
-        colTime.setCellValueFactory(new PropertyValueFactory<>("timeIn"));
-        colTime.setCellFactory(col -> new TableCell<>() {
+        rosterList.setItems(rows);
+        rosterList.setCellFactory(list -> new ListCell<>() {
             @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? "" : item);
-            }
-        });
-        colStatus.setCellFactory(statusCellFactory());
-        table.setItems(rows);
-        locationField.setText(LocationService.currentLocation());
-        methodLabel.setText("Method: MANUAL");
-    }
-
-    private Callback<TableColumn<Attendance, String>, TableCell<Attendance, String>> statusCellFactory() {
-        return col -> new TableCell<>() {
-            private final ComboBox<String> combo =
-                    new ComboBox<>(FXCollections.observableArrayList("PRESENT", "ABSENT", "LATE"));
-
-            {
-                combo.setMaxWidth(Double.MAX_VALUE);
-            }
-
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                Attendance a = rowItem();
+            protected void updateItem(Attendance a, boolean empty) {
+                super.updateItem(a, empty);
                 if (empty || a == null) {
-                    setGraphic(null);
                     setText(null);
+                    setGraphic(null);
                     return;
                 }
-                combo.setValue(a.getStatus() == null ? "PRESENT" : a.getStatus());
-                combo.valueProperty().addListener((obs, oldV, newV) -> {
-                    if (newV != null) {
-                        a.setStatus(newV);
-                    }
-                });
-                setGraphic(combo);
-                setText(null);
+                setText(statusGlyph(a.getStatus()) + "  " + a.getStudentName() + "  (" + a.getStudentId() + ")");
+                setStyle(styleForStatus(a.getStatus()));
             }
-
-            private Attendance rowItem() {
-                TableRow<Attendance> row = getTableRow();
-                return row == null ? null : row.getItem();
+        });
+        rosterList.getSelectionModel().selectedItemProperty().addListener((obs, oldV, newV) -> {
+            if (newV != null) {
+                currentIndex = rows.indexOf(newV);
+                showCurrent();
             }
-        };
+        });
+        locationField.setText(LocationService.currentLocation());
+        methodLabel.setText("Manual marking");
     }
 
     @FXML
@@ -148,9 +124,10 @@ public class AttendanceController {
             StudentDAO studentDAO = new StudentDAO();
             AttendanceDAO attendanceDAO = new AttendanceDAO();
             rows.clear();
+            photos.clear();
             List<Student> students = studentDAO.findAll();
-            int loaded = 0;
             for (Student s : students) {
+                photos.put(s.getStudentId(), s.getPhotoPath());
                 if (!course.equalsIgnoreCase(s.getCourse())) {
                     continue;
                 }
@@ -171,8 +148,7 @@ public class AttendanceController {
                 a.setDepartment(s.getDepartment());
                 a.setProgram(s.getProgram());
                 a.setDate(date);
-                a.setStatus("PRESENT");
-                a.setTimeIn(LocalTime.now());
+                a.setStatus("UNMARKED");
                 a.setMethod("MANUAL");
                 a.setLocation(locationField.getText());
                 Attendance existing = attendanceDAO.findStudentOnDate(s.getStudentId(), date);
@@ -183,13 +159,18 @@ public class AttendanceController {
                     a.setLocation(existing.getLocation());
                 }
                 rows.add(a);
-                loaded++;
             }
-            statusLabel.setText(loaded + " student" + (loaded == 1 ? "" : "s") + " loaded for " + course
-                    + " on " + date);
-            if (loaded == 0) {
+            rosterStatusLabel.setText(rows.size() + " student" + (rows.size() == 1 ? "" : "s") + " loaded for "
+                    + course + " on " + date);
+            currentIndex = 0;
+            refreshRoster();
+            if (rows.isEmpty()) {
+                clearCurrent();
+                progressLabel.setText("No students to mark");
                 Toast.warning(MainApplication.primaryStage,
                         "No students found for these filters. Add students first.");
+            } else {
+                showCurrent();
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -198,14 +179,76 @@ public class AttendanceController {
     }
 
     @FXML
+    private void onPresent() {
+        mark("PRESENT");
+    }
+
+    @FXML
+    private void onAbsent() {
+        mark("ABSENT");
+    }
+
+    @FXML
+    private void onLate() {
+        mark("LATE");
+    }
+
+    private void mark(String status) {
+        Attendance a = current();
+        if (a == null) {
+            Toast.warning(MainApplication.primaryStage, "Load students first.");
+            return;
+        }
+        a.setStatus(status);
+        a.setTimeIn(LocalTime.now());
+        a.setMethod("MANUAL");
+        a.setLocation(locationField.getText());
+        refreshRoster();
+        if (currentIndex < rows.size() - 1) {
+            currentIndex++;
+        }
+        showCurrent();
+    }
+
+    @FXML
+    private void onPrev() {
+        if (rows.isEmpty()) {
+            return;
+        }
+        currentIndex = Math.max(0, currentIndex - 1);
+        showCurrent();
+    }
+
+    @FXML
+    private void onNext() {
+        if (rows.isEmpty()) {
+            return;
+        }
+        currentIndex = Math.min(rows.size() - 1, currentIndex + 1);
+        showCurrent();
+    }
+
+    @FXML
     private void onSave() {
         if (rows.isEmpty()) {
             Toast.warning(MainApplication.primaryStage, "Nothing to save - load students first.");
             return;
         }
+        long marked = rows.stream().filter(a -> a.getStatus() != null
+                && !a.getStatus().equals("UNMARKED")).count();
         try {
-            new AttendanceDAO().saveSession(new ArrayList<>(rows));
-            Toast.success(MainApplication.primaryStage, "Attendance saved (" + rows.size() + " records).");
+            List<Attendance> toSave = new ArrayList<>();
+            for (Attendance a : rows) {
+                if (a.getStatus() != null && !a.getStatus().equals("UNMARKED")) {
+                    toSave.add(a);
+                }
+            }
+            if (toSave.isEmpty()) {
+                Toast.warning(MainApplication.primaryStage, "Nothing marked yet - click PRESENT / ABSENT / LATE for each student.");
+                return;
+            }
+            new AttendanceDAO().saveSession(toSave);
+            Toast.success(MainApplication.primaryStage, "Attendance saved (" + toSave.size() + " students).");
         } catch (SQLException e) {
             e.printStackTrace();
             Toast.error(MainApplication.primaryStage, "Save failed: " + e.getMessage());
@@ -217,7 +260,8 @@ public class AttendanceController {
         for (Attendance a : rows) {
             a.setStatus("PRESENT");
         }
-        table.refresh();
+        refreshRoster();
+        showCurrent();
     }
 
     @FXML
@@ -225,7 +269,8 @@ public class AttendanceController {
         for (Attendance a : rows) {
             a.setStatus("ABSENT");
         }
-        table.refresh();
+        refreshRoster();
+        showCurrent();
     }
 
     @FXML
@@ -271,7 +316,7 @@ public class AttendanceController {
             a.setTimeIn(LocalTime.now());
             a.setMethod("QR");
             a.setLocation(locationField.getText());
-            table.refresh();
+            refreshRoster();
             methodLabel.setText("Method: QR");
             Toast.success(MainApplication.primaryStage, "QR matched: " + student.getFullName());
         } catch (Exception e) {
@@ -281,22 +326,94 @@ public class AttendanceController {
 
     @FXML
     private void onFingerprint() {
-        Attendance selected = table.getSelectionModel().getSelectedItem();
-        if (selected == null) {
-            Toast.warning(MainApplication.primaryStage, "Select a student row first, then scan.");
+        Attendance a = current();
+        if (a == null) {
+            Toast.warning(MainApplication.primaryStage, "Load students first, then scan.");
+            return;
+        }
+        if (!MainApplication.settings.isFingerprintEnabled()) {
+            Toast.warning(MainApplication.primaryStage,
+                    "Fingerprint is disabled in Settings. Enable it first.");
             return;
         }
         FingerprintDialog.show(MainApplication.primaryStage,
-                "Scan fingerprint to mark " + selected.getStudentName(), () -> {
-                    selected.setStatus("PRESENT");
-                    selected.setTimeIn(LocalTime.now());
-                    selected.setMethod("FINGERPRINT");
-                    selected.setLocation(locationField.getText());
-                    table.refresh();
+                "Hold to scan fingerprint for " + a.getStudentName(), () -> {
+                    a.setStatus("PRESENT");
+                    a.setTimeIn(LocalTime.now());
+                    a.setMethod("FINGERPRINT");
+                    a.setLocation(locationField.getText());
+                    refreshRoster();
                     methodLabel.setText("Method: FINGERPRINT");
                     Toast.success(MainApplication.primaryStage,
-                            "Fingerprint verified for " + selected.getStudentName());
+                            "Fingerprint verified for " + a.getStudentName());
                 });
+    }
+
+    private Attendance current() {
+        if (rows.isEmpty() || currentIndex < 0 || currentIndex >= rows.size()) {
+            return null;
+        }
+        return rows.get(currentIndex);
+    }
+
+    private void showCurrent() {
+        Attendance a = current();
+        if (a == null) {
+            clearCurrent();
+            return;
+        }
+        nameLabel.setText(a.getStudentName());
+        idLabel.setText(a.getStudentId());
+        detailLabel.setText(nvl(a.getCourse()) + "  |  " + nvl(a.getFaculty())
+                + "  |  " + nvl(a.getDepartment()) + "  |  " + nvl(a.getProgram()));
+        String status = a.getStatus() == null ? "UNMARKED" : a.getStatus();
+        currentStatusLabel.setText("Status: " + status);
+        currentStatusLabel.setStyle(styleForStatus(status));
+        progressLabel.setText("Student " + (currentIndex + 1) + " of " + rows.size());
+        rosterList.getSelectionModel().select(currentIndex);
+        rosterList.scrollTo(currentIndex);
+        photoView.setImage(ImageUtil.loadStored(photos.get(a.getStudentId())));
+    }
+
+    private void clearCurrent() {
+        nameLabel.setText("No student selected");
+        idLabel.setText("");
+        detailLabel.setText("");
+        currentStatusLabel.setText("Status: -");
+        currentStatusLabel.setStyle("");
+        progressLabel.setText("Load a course first");
+        photoView.setImage(ImageUtil.loadStored(null));
+    }
+
+    private void refreshRoster() {
+        rosterList.refresh();
+        if (rows.isEmpty()) {
+            rosterStatusLabel.setText("0 students loaded");
+        }
+    }
+
+    private static String statusGlyph(String status) {
+        if (status == null) {
+            return "[ ]";
+        }
+        return switch (status) {
+            case "PRESENT" -> "[P]";
+            case "ABSENT" -> "[A]";
+            case "LATE" -> "[L]";
+            default -> "[ ]";
+        };
+    }
+
+    private static String styleForStatus(String status) {
+        if (status == null) {
+            return "";
+        }
+        return switch (status) {
+            case "PRESENT" -> "-fx-text-fill: #16a34a; -fx-font-weight: bold;";
+            case "ABSENT" -> "-fx-text-fill: #dc2626; -fx-font-weight: bold;";
+            case "LATE" -> "-fx-text-fill: #d97706; -fx-font-weight: bold;";
+            default -> "-fx-text-fill: #64748b;";
+        };
     }
 
     private Student findStudent(String studentId) {
@@ -312,5 +429,9 @@ public class AttendanceController {
     private static String comboValue(ComboBox<String> combo) {
         String value = combo.getValue();
         return value == null ? "" : value.trim();
+    }
+
+    private static String nvl(String s) {
+        return s == null || s.isEmpty() ? "-" : s;
     }
 }
