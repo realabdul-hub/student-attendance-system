@@ -8,7 +8,7 @@ A desktop Student Attendance Management System built with **JavaFX**, **FXML (Sc
 - **User management** – create team accounts (ADMIN / TEACHER), reset passwords, delete users (with safeguards)
 - **University branding** – Koforidua Technical University logo on the login page
 - **Student management** – add, edit, delete, search students (with photo upload / camera capture), each with faculty, department, program and course
-- **Attendance** – one-by-one marking: pick the course and date, then step through each student pressing **PRESENT / ABSENT / LATE** (auto-advances to the next student); a roster shows each student's status; single record per student per date; filter by faculty / department / program / course
+- **Attendance** – one-by-one marking: pick the course and date, then step through each student pressing **PRESENT / ABSENT / LATE** (auto-advances to the next student); a roster shows each student's status; single record per student per date; filter by faculty / department / program / course. You can also mark attendance **directly from the Students page**: select a student and press PRESENT / ABSENT / LATE for the chosen date and course (upserts today's record)
 - **Reports & analytics** – daily attendance, per-course charts (bar + line), statistics cards, filtered by faculty / department / program / course
 - **QR codes** – generate student QR codes and scan them (simulated camera scanner)
 - **Export** – PDF (PDFBox), Excel (Apache POI), and CSV exports

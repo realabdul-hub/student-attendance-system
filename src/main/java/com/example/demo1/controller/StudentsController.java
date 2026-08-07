@@ -1,9 +1,12 @@
 package com.example.demo1.controller;
 
 import com.example.demo1.MainApplication;
+import com.example.demo1.db.AttendanceDAO;
 import com.example.demo1.db.StudentDAO;
+import com.example.demo1.model.Attendance;
 import com.example.demo1.model.Student;
 import com.example.demo1.util.ImageUtil;
+import com.example.demo1.util.LocationService;
 import com.example.demo1.util.QRDialog;
 import com.example.demo1.util.Toast;
 import javafx.collections.FXCollections;
@@ -12,6 +15,8 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
@@ -24,9 +29,18 @@ import javafx.scene.image.ImageView;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class StudentsController {
+
+    private static final List<String> COMMON_COURSES = List.of(
+            "Computer Science", "Software Engineering", "Information Technology",
+            "Business Administration", "Mathematics", "Physics", "Mechanical Engineering",
+            "Electrical Engineering");
 
     @FXML
     private TextField searchField;
@@ -54,6 +68,14 @@ public class StudentsController {
     private TableColumn<Student, String> colPhone;
     @FXML
     private Label statusLabel;
+    @FXML
+    private DatePicker attendanceDatePicker;
+    @FXML
+    private ComboBox<String> attendanceCourseCombo;
+    @FXML
+    private Label markStudentLabel;
+    @FXML
+    private Label attendanceStatusLabel;
 
     private final ObservableList<Student> items = FXCollections.observableArrayList();
 
@@ -90,7 +112,111 @@ public class StudentsController {
             }
         });
         table.setItems(items);
+        attendanceDatePicker.setValue(LocalDate.now());
+        populateCourses();
+        table.getSelectionModel().selectedItemProperty().addListener((obs, oldV, newV) -> onStudentSelected(newV));
+        attendanceDatePicker.valueProperty().addListener((obs, oldV, newV) -> refreshAttendanceStatus());
         loadAll();
+    }
+
+    private void populateCourses() {
+        List<String> courses = new ArrayList<>(COMMON_COURSES);
+        try {
+            for (String value : new StudentDAO().distinctCourses()) {
+                if (!courses.contains(value)) {
+                    courses.add(value);
+                }
+            }
+        } catch (SQLException ignored) {
+            // keep defaults
+        }
+        attendanceCourseCombo.getItems().setAll(courses);
+    }
+
+    private void onStudentSelected(Student student) {
+        if (student == null) {
+            markStudentLabel.setText("No student selected");
+            attendanceStatusLabel.setText("Select a student in the table to mark attendance here.");
+            return;
+        }
+        markStudentLabel.setText(student.getFullName());
+        attendanceCourseCombo.setValue(student.getCourse());
+        refreshAttendanceStatus();
+    }
+
+    private void refreshAttendanceStatus() {
+        Student s = table.getSelectionModel().getSelectedItem();
+        if (s == null) {
+            return;
+        }
+        LocalDate date = attendanceDatePicker.getValue() == null ? LocalDate.now() : attendanceDatePicker.getValue();
+        try {
+            Attendance a = new AttendanceDAO().findStudentOnDate(s.getStudentId(), date);
+            if (a == null) {
+                attendanceStatusLabel.setText("Not marked for " + date
+                        + " yet - press PRESENT / ABSENT / LATE.");
+            } else {
+                attendanceStatusLabel.setText("Already marked: " + a.getStatus()
+                        + (a.getTimeIn() == null ? "" : " at " + a.getTimeIn())
+                        + " (" + (a.getMethod() == null ? "MANUAL" : a.getMethod()) + "). Press a button to change it.");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            attendanceStatusLabel.setText("Could not read attendance: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onMarkPresent() {
+        mark("PRESENT");
+    }
+
+    @FXML
+    private void onMarkAbsent() {
+        mark("ABSENT");
+    }
+
+    @FXML
+    private void onMarkLate() {
+        mark("LATE");
+    }
+
+    private void mark(String status) {
+        Student s = table.getSelectionModel().getSelectedItem();
+        if (s == null) {
+            Toast.warning(MainApplication.primaryStage, "Select a student first.");
+            return;
+        }
+        LocalDate date = attendanceDatePicker.getValue();
+        if (date == null) {
+            Toast.warning(MainApplication.primaryStage, "Pick a date first.");
+            return;
+        }
+        String course = attendanceCourseCombo.getValue();
+        if (course == null || course.trim().isEmpty()) {
+            Toast.warning(MainApplication.primaryStage, "Select a course first.");
+            return;
+        }
+        Attendance a = new Attendance();
+        a.setStudentId(s.getStudentId());
+        a.setCourse(course.trim());
+        a.setFaculty(s.getFaculty());
+        a.setDepartment(s.getDepartment());
+        a.setProgram(s.getProgram());
+        a.setDate(date);
+        a.setStatus(status);
+        a.setTimeIn(LocalTime.now());
+        a.setMethod("MANUAL");
+        a.setLocation(LocationService.currentLocation());
+        try {
+            new AttendanceDAO().markSingle(a);
+            Toast.success(MainApplication.primaryStage,
+                    s.getFullName() + " marked " + status + " for " + date);
+            refreshAttendanceStatus();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            Toast.error(MainApplication.primaryStage, "Could not mark attendance: " + e.getMessage());
+        }
     }
 
     private void loadAll() {

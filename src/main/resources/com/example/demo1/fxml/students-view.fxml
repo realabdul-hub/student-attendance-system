@@ -2,6 +2,8 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
@@ -56,11 +58,23 @@
         </StackPane>
     </center>
     <bottom>
-        <HBox alignment="CENTER_LEFT" spacing="10">
-            <HBox.margin>
+        <VBox spacing="8">
+            <VBox.margin>
                 <Insets left="20" right="20" top="8" bottom="16"/>
-            </HBox.margin>
+            </VBox.margin>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Quick attendance:" style="-fx-font-weight: bold;"/>
+                <Label fx:id="markStudentLabel" text="No student selected"
+                       style="-fx-font-weight: bold; -fx-text-fill: #2f6bff;" minWidth="200"/>
+                <DatePicker fx:id="attendanceDatePicker" prefWidth="140"/>
+                <ComboBox fx:id="attendanceCourseCombo" editable="true" prefWidth="180"/>
+                <Button styleClass="btn-success" text="PRESENT" onAction="#onMarkPresent"/>
+                <Button styleClass="btn-danger" text="ABSENT" onAction="#onMarkAbsent"/>
+                <Button styleClass="btn-warning" text="LATE" onAction="#onMarkLate"/>
+            </HBox>
+            <Label fx:id="attendanceStatusLabel" style="-fx-text-fill: #64748b;" wrapText="true"
+                   text="Select a student in the table to mark attendance here."/>
             <Label fx:id="statusLabel" text="0 students" style="-fx-text-fill: #64748b;"/>
-        </HBox>
+        </VBox>
     </bottom>
 </BorderPane>
