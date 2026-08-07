@@ -96,17 +96,20 @@
     <Tab text="Fingerprint" closable="false">
         <VBox spacing="14" style="-fx-padding: 20;">
             <Label styleClass="chart-title" text="Fingerprint authentication (simulated)"/>
-            <CheckBox fx:id="fingerprintEnabledCheck" text="Enable fingerprint login / attendance"/>
+            <CheckBox fx:id="fingerprintEnabledCheck" text="Enable fingerprint login / attendance"
+                      onAction="#onToggleFingerprint"/>
             <HBox spacing="10" alignment="CENTER_LEFT">
-                <Label styleClass="field-label" text="Registered fingerprint PIN"/>
-                <TextField fx:id="fingerprintIdField" prefWidth="120"/>
+                <Label styleClass="field-label" text="Registered fingerprint"/>
+                <TextField fx:id="fingerprintIdField" prefWidth="180" editable="false"/>
             </HBox>
             <HBox spacing="10">
-                <Button styleClass="btn-primary" text="Save" onAction="#onSaveFingerprint"/>
+                <Button styleClass="btn-primary" text="Scan &amp; Enroll Fingerprint" onAction="#onEnrollFingerprint"/>
+                <Button styleClass="btn-danger" text="Clear Enrollment" onAction="#onClearFingerprint"/>
                 <Button styleClass="btn-outline" text="Test Fingerprint" onAction="#onTestFingerprint"/>
             </HBox>
+            <Label fx:id="fingerprintStatusLabel" style="-fx-text-fill: #64748b;" wrapText="true"/>
             <Label style="-fx-text-fill: #64748b;" wrapText="true"
-                   text="Demo build: a real scanner would call the OS biometric API. Here the scanner always matches the registered PIN."/>
+                   text="Press and HOLD the scan button to place your finger on the reader. Releasing early fails the scan. Enrollment stores the simulated print id; login and attendance only verify against that enrolled print."/>
         </VBox>
     </Tab>
     <Tab text="Account" closable="false">

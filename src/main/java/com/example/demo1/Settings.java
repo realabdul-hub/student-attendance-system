@@ -109,8 +109,9 @@ public final class Settings {
     public void setReminderTime(String v) { set("reminder.time", v); }
 
     // ----- Fingerprint -----
-    public boolean isFingerprintEnabled() { return getBool("fingerprint.enabled", true); }
+    public boolean isFingerprintEnabled() { return getBool("fingerprint.enabled", false); }
     public void setFingerprintEnabled(boolean v) { setBool("fingerprint.enabled", v); }
-    public String getFingerprintId() { return get("fingerprint.mockId", "1234"); }
+    public String getFingerprintId() { return get("fingerprint.mockId", ""); }
     public void setFingerprintId(String v) { set("fingerprint.mockId", v); }
+    public boolean isFingerprintEnrolled() { return !getFingerprintId().isEmpty(); }
 }

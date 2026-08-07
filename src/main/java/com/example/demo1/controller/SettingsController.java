@@ -61,6 +61,8 @@ public class SettingsController {
     @FXML
     private TextField fingerprintIdField;
     @FXML
+    private Label fingerprintStatusLabel;
+    @FXML
     private PasswordField currentPassField;
     @FXML
     private PasswordField newPassField;
@@ -86,8 +88,7 @@ public class SettingsController {
         emailTlsCheck.setSelected(s.isEmailStartTls());
         reminderEnabledCheck.setSelected(s.isReminderEnabled());
         reminderTimeField.setText(s.getReminderTime());
-        fingerprintEnabledCheck.setSelected(s.isFingerprintEnabled());
-        fingerprintIdField.setText(s.getFingerprintId());
+        refreshFingerprintUi();
     }
 
     // ----- Appearance -----
@@ -124,14 +125,23 @@ public class SettingsController {
         s.setDbUser(dbUserField.getText().trim());
         s.setDbPassword(dbPassField.getText());
         s.setDbUseSsl(dbSslCheck.isSelected());
-        s.save();
         try {
             DBConnection.configure(s);
+            s.save();
             dbStatusLabel.setText("Connected to " + s.getDbName() + " at " + s.getDbHost() + ":" + s.getDbPort());
             Toast.success(MainApplication.primaryStage, "Database connected");
         } catch (SQLException e) {
-            dbStatusLabel.setText("Connection failed: " + e.getMessage());
-            Toast.error(MainApplication.primaryStage, "Database connection failed");
+            MainApplication.settings = Settings.load();
+            Settings saved = MainApplication.settings;
+            dbHostField.setText(saved.getDbHost());
+            dbPortField.setText(saved.getDbPort());
+            dbNameField.setText(saved.getDbName());
+            dbUserField.setText(saved.getDbUser());
+            dbPassField.setText(saved.getDbPassword());
+            dbSslCheck.setSelected(saved.isDbUseSsl());
+            dbStatusLabel.setText("Connection failed: " + e.getMessage()
+                    + " - previous database settings remain active.");
+            Toast.error(MainApplication.primaryStage, "Database connection failed - previous settings kept");
         }
     }
 
@@ -197,18 +207,54 @@ public class SettingsController {
     // ----- Fingerprint -----
 
     @FXML
-    private void onSaveFingerprint() {
+    private void onToggleFingerprint() {
         Settings s = MainApplication.settings;
         s.setFingerprintEnabled(fingerprintEnabledCheck.isSelected());
-        s.setFingerprintId(fingerprintIdField.getText().trim());
         s.save();
-        Toast.success(MainApplication.primaryStage, "Fingerprint settings saved");
+        refreshFingerprintUi();
+        Toast.success(MainApplication.primaryStage,
+                fingerprintEnabledCheck.isSelected() ? "Fingerprint login enabled" : "Fingerprint login disabled");
+    }
+
+    @FXML
+    private void onEnrollFingerprint() {
+        FingerprintDialog.showEnroll(MainApplication.primaryStage,
+                "Hold to enroll your fingerprint", id -> {
+                    Settings s = MainApplication.settings;
+                    s.setFingerprintId(id);
+                    s.setFingerprintEnabled(true);
+                    s.save();
+                    refreshFingerprintUi();
+                    Toast.success(MainApplication.primaryStage, "Fingerprint enrolled successfully");
+                });
+    }
+
+    @FXML
+    private void onClearFingerprint() {
+        Settings s = MainApplication.settings;
+        s.setFingerprintId("");
+        s.setFingerprintEnabled(false);
+        s.save();
+        refreshFingerprintUi();
+        Toast.warning(MainApplication.primaryStage, "Fingerprint enrollment cleared");
     }
 
     @FXML
     private void onTestFingerprint() {
-        FingerprintDialog.show(MainApplication.primaryStage, "Place your finger to test", () ->
+        FingerprintDialog.show(MainApplication.primaryStage, "Hold to verify your fingerprint", () ->
                 Toast.success(MainApplication.primaryStage, "Fingerprint verified"));
+    }
+
+    private void refreshFingerprintUi() {
+        Settings s = MainApplication.settings;
+        boolean enrolled = s.isFingerprintEnrolled();
+        fingerprintIdField.setText(enrolled ? s.getFingerprintId() : "Not enrolled");
+        fingerprintIdField.setDisable(true);
+        fingerprintEnabledCheck.setSelected(s.isFingerprintEnabled());
+        fingerprintEnabledCheck.setDisable(!enrolled);
+        fingerprintStatusLabel.setText(enrolled
+                ? "Registered: " + s.getFingerprintId()
+                : "No fingerprint registered yet - press \"Scan & Enroll Fingerprint\" first.");
     }
 
     // ----- Account -----
